@@ -64,16 +64,16 @@ function cardMotionProps(idx: number, reduce: boolean | null, immediate = false)
   if (reduce) return {};
   if (immediate) {
     return {
-      initial: { opacity: 0, y: 16 },
-      animate: { opacity: 1, y: 0 },
-      transition: { duration: 0.45, ease: ease.out, delay: idx * 0.06 },
+      initial: { opacity: 0, y: 24, scale: 0.96 },
+      animate: { opacity: 1, y: 0, scale: 1 },
+      transition: { duration: 0.55, ease: ease.out, delay: idx * 0.07 },
     };
   }
   return {
-    initial: { opacity: 0, y: 20 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.15 },
-    transition: { duration: 0.6, ease: ease.out, delay: idx * 0.07 },
+    initial: { opacity: 0, y: 40, scale: 0.95 },
+    whileInView: { opacity: 1, y: 0, scale: 1 },
+    viewport: { once: true, amount: 0.14 },
+    transition: { duration: 0.78, ease: ease.out, delay: idx * 0.08 },
   };
 }
 
@@ -81,16 +81,16 @@ function clipMotionProps(idx: number, reduce: boolean | null, immediate = false)
   if (reduce) return {};
   if (immediate) {
     return {
-      initial: { clipPath: "inset(0% 0% 100% 0%)", scale: 1.03 },
+      initial: { clipPath: "inset(0% 0% 100% 0%)", scale: 1.05 },
       animate: { clipPath: "inset(0% 0% 0% 0%)", scale: 1 },
-      transition: { duration: 0.55, ease: ease.out, delay: idx * 0.06 + 0.04 },
+      transition: { duration: 0.65, ease: ease.out, delay: idx * 0.07 + 0.05 },
     };
   }
   return {
-    initial: { clipPath: "inset(0% 0% 100% 0%)", scale: 1.04 },
+    initial: { clipPath: "inset(0% 0% 100% 0%)", scale: 1.06 },
     whileInView: { clipPath: "inset(0% 0% 0% 0%)", scale: 1 },
-    viewport: { once: true, amount: 0.15 },
-    transition: { duration: 0.72, ease: ease.out, delay: idx * 0.07 + 0.06 },
+    viewport: { once: true, amount: 0.14 },
+    transition: { duration: 0.85, ease: ease.out, delay: idx * 0.08 + 0.06 },
   };
 }
 

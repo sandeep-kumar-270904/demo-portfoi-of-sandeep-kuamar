@@ -34,10 +34,9 @@ export default function SmoothScroll() {
       engine.current = undefined;
       if (preference.matches) return;
       lenis = new Lenis({
-        duration: 1.05,
-        easing: (t) => 1 - Math.pow(1 - t, 4),
+        lerp: 0.075,
         smoothWheel: true,
-        wheelMultiplier: 1,
+        wheelMultiplier: 0.95,
         touchMultiplier: 1,
         prevent: (node) => node.matches('[data-testid="portfolio-intro"], [role="dialog"], [data-lenis-prevent]'),
       });

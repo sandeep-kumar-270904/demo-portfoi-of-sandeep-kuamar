@@ -161,7 +161,7 @@ export default function Hero() {
           className={`absolute -inset-[15%] ${reduce ? "" : "hero-ambient-glow"}`}
           style={{
             backgroundImage:
-              "radial-gradient(circle at 22% 28%, rgba(0, 255, 179, 0.08) 0%, transparent 42%), radial-gradient(circle at 78% 68%, rgba(124, 111, 255, 0.08) 0%, transparent 45%), radial-gradient(circle at 52% 48%, rgba(0, 184, 255, 0.05) 0%, transparent 50%)",
+              "radial-gradient(circle at 20% 26%, rgba(0, 255, 179, 0.18) 0%, transparent 44%), radial-gradient(circle at 80% 68%, rgba(124, 111, 255, 0.18) 0%, transparent 46%), radial-gradient(circle at 50% 48%, rgba(0, 184, 255, 0.11) 0%, transparent 52%)",
           }}
         />
       </motion.div>

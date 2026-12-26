@@ -18,6 +18,7 @@ import BlogSection from "@/components/BlogSection";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import SectionCounter from "@/components/SectionCounter";
+import ScrollStage from "@/components/ScrollStage";
 import { initRevealAll } from "@/hooks/useReveal";
 
 const Index = () => {
@@ -39,16 +40,15 @@ const Index = () => {
       <main>
         <Hero />
         <Marquee />
-        <About />
-        <Projects />
-        <Skills />
-        <Certificates />
-        <Experience />
-        <Testimonials />
-        <GitHub />
-        
-        <BlogSection />
-        <Contact />
+        <ScrollStage><About /></ScrollStage>
+        <ScrollStage><Projects /></ScrollStage>
+        <ScrollStage><Skills /></ScrollStage>
+        <ScrollStage><Certificates /></ScrollStage>
+        <ScrollStage><Experience /></ScrollStage>
+        <ScrollStage><Testimonials /></ScrollStage>
+        <ScrollStage><GitHub /></ScrollStage>
+        <ScrollStage><BlogSection /></ScrollStage>
+        <ScrollStage><Contact /></ScrollStage>
       </main>
       <Footer />
       <BackToTop />
