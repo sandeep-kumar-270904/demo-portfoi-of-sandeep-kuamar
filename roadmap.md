@@ -1,0 +1,11 @@
+- [x] Restore visible pointer with native fallback and high-contrast custom cursor.
+- [x] Coordinate portfolio section reveals within the existing motion budget.
+- [x] Connect project cards to detail heroes with shared-layout expansion.
+- [x] Animate the existing scrollable milestone timeline and progress line.
+- [x] Verify desktop/mobile, reduced motion, project navigation, and tests.
+- [x] Replace the flashing intro with a strictly sequential DESIGNING → DEVELOPING → EDHUBILLI SANDEEP KUMAR opening; reveal the portfolio only after completion.
+- [x] Refine coordinated site-wide scrolling, reveals, navigation, and interactions with reduced-motion support.
+- [x] Verify intro timing, navigation, scrolling, and automated tests in the live website (17 tests passed; certificates currently have no content to display).
+- [x] Make scroll reveals visibly fire for nested content and tilted project cards; animate route changes, including homepage and project pages.
+- [x] Verify the intro handoff, section reveals, and project navigation visually in the live preview at desktop and mobile sizes.
+- [x] Research audience growth opportunities, current visitor data, SEO health, and the live public pages; recommend a ranked first step.
