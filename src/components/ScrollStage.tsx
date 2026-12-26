@@ -18,7 +18,7 @@ export default function ScrollStage({ children }: { children: ReactNode }) {
     mass: 0.45,
   });
 
-  const opacity = useTransform(smooth, [0, 0.08, 0.94, 1], [0.72, 1, 1, 0.88]);
+  const opacity = useTransform(smooth, [0, 0.06, 0.96, 1], [0.85, 1, 1, 0.95]);
 
   if (reduce) {
     return <div>{children}</div>;

@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useExperience } from "@/hooks/useSupabase";
 import { useSiteCopy } from "@/hooks/useSiteCopy";
 import BrandLogo from "@/components/BrandLogo";
 import type { DbExperience } from "@/data/experienceFallback";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { MaskedHeading, ParallaxLayer } from "@/components/MotionPrimitives";
 import SpotlightCard from "@/components/SpotlightCard";
 import OwnerEditBadge from "@/components/OwnerEditBadge";
@@ -48,26 +48,22 @@ export default function Experience() {
     }));
   }, [filter, rows]);
 
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const onScroll = () => {
-      const max = el.scrollHeight - el.clientHeight;
-      const p = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 0;
-      setProgress(p);
-    };
-    onScroll();
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onScroll);
-  }, [items.length]);
+  // GPU-driven timeline progress synced smoothly with page scroll (no nested scroll trap, no setState flicker)
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 78%", "end 62%"],
+  });
+  const lineScaleY = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 26,
+    mass: 0.35,
+  });
 
   return (
     <section id="experience" className="section-spotlight relative bg-void px-6 py-14 lg:py-24">
       <div className="mx-auto max-w-[1320px]">
-        <ParallaxLayer offset={-20}>
+        <ParallaxLayer offset={-18}>
           <div className="reveal flex items-center gap-3">
             <span className="h-px w-8 bg-acid" />
             <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">{t("experience_eyebrow")}</span>
@@ -83,71 +79,69 @@ export default function Experience() {
           </h2>
         </ParallaxLayer>
 
-        <div className="reveal mt-10 inline-flex rounded-full border border-[rgba(255,255,255,0.08)] bg-card p-1">
-          {FILTERS.map((f) => {
-            const isActive = filter === f.key;
-            return (
-              <button
-                key={f.key}
-                onClick={() => setFilter(f.key)}
-                className={`relative rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-wider transition-colors duration-200 ${
-                  isActive ? "text-void" : "text-ink-2 hover:text-ink"
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId={reduce ? undefined : "experience-filter-pill"}
-                    transition={SPRING_UI}
-                    className="pointer-events-none absolute inset-0 rounded-full bg-acid"
-                  />
-                )}
-                <span className="relative z-10">{f.label}</span>
-              </button>
-            );
-          })}
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="inline-flex rounded-full border border-[rgba(255,255,255,0.08)] bg-card p-1">
+            {FILTERS.map((f) => {
+              const isActive = filter === f.key;
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  onClick={() => setFilter(f.key)}
+                  className={`relative rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-wider transition-colors duration-200 ${
+                    isActive ? "text-void" : "text-ink-2 hover:text-ink"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId={reduce ? undefined : "experience-filter-pill"}
+                      transition={SPRING_UI}
+                      className="pointer-events-none absolute inset-0 rounded-full bg-acid"
+                    />
+                  )}
+                  <span className="relative z-10">{f.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="rounded-full border border-soft-2 bg-card/70 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            {items.length} {items.length === 1 ? "milestone" : "milestones"}
+          </span>
         </div>
 
-        {/* Scrollable timeline block — page length stays fixed regardless of milestone count */}
-        <ParallaxLayer offset={24}>
-        <div className="relative mt-10 rounded-2xl border border-soft-2 bg-card/30 p-4 md:p-6">
-          <div className="pointer-events-none absolute right-4 top-4 z-10 rounded-full border border-soft-2 bg-void/80 px-2.5 py-1 font-mono text-[9px] uppercase tracking-widest text-muted-foreground backdrop-blur">
-            {items.length} {items.length === 1 ? "entry" : "entries"} · scroll ↓
-          </div>
+        {/* Full-flow timeline synced directly with page scroll — never traps wheel or cursor */}
+        <div ref={timelineRef} className="relative mt-12 space-y-10">
+          {/* Timeline rail aligned dead-center through the dot column */}
           <div
-            ref={scrollRef}
-            data-lenis-prevent
-            className="relative max-h-[640px] space-y-10 overflow-y-auto pr-2 [scrollbar-color:hsl(var(--acid))_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-acid/40 [&::-webkit-scrollbar-track]:bg-transparent"
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-4 left-[122px] top-3 w-px bg-soft-2 md:left-[252px]"
           >
-            <div className="pointer-events-none absolute left-[124px] top-0 hidden h-full w-px bg-soft-2 md:block" style={{ left: "220px" }}>
-               <motion.div
-                className="h-full w-full origin-top bg-gradient-to-b from-acid via-acid/70 to-acid/0"
-                 animate={{ scaleY: progress }}
-                 transition={{ duration: reduce ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
-              />
-            </div>
-            <div className="pointer-events-none absolute left-[124px] top-0 h-full w-px bg-soft-2 md:hidden">
-               <motion.div
-                className="h-full w-full origin-top bg-gradient-to-b from-acid via-acid/70 to-acid/0"
-                 animate={{ scaleY: progress }}
-                 transition={{ duration: reduce ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
-              />
-            </div>
+            <motion.div
+              className="h-full w-full origin-top bg-gradient-to-b from-acid via-acid/80 to-cyan/40 will-change-transform"
+              style={{ scaleY: reduce ? 1 : lineScaleY }}
+            />
+          </div>
 
           {items.map((it, i) => {
             const c = colorMap[it.color] ?? colorMap.acid;
             return (
-               <motion.div
-                 key={`${filter}-${it.id}-${i}`}
-                 className="grid grid-cols-[110px_28px_1fr] gap-4 md:grid-cols-[200px_40px_1fr] md:gap-8"
-                 initial={reduce ? false : { opacity: 0, y: 20 }}
-                 whileInView={{ opacity: 1, y: 0 }}
-                 viewport={{ root: scrollRef, once: true, amount: 0.15 }}
-                 transition={{ duration: reduce ? 0 : 0.6, delay: reduce ? 0 : i * 0.07, ease: ease.out }}
-               >
+              <motion.div
+                key={`${filter}-${it.id}`}
+                className="grid grid-cols-[96px_28px_1fr] gap-3 md:grid-cols-[200px_40px_1fr] md:gap-8"
+                initial={reduce ? false : { opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{
+                  duration: reduce ? 0 : 0.6,
+                  delay: reduce ? 0 : Math.min(i, 4) * 0.07,
+                  ease: ease.out,
+                }}
+              >
                 <div className="pt-2">
                   <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                     {it.period}
-                   </div>
+                  </div>
                   <div
                     className={`mt-2 inline-block rounded-md border px-2 py-1 font-mono text-[10px] uppercase tracking-wider ${c.pill}`}
                   >
@@ -155,7 +149,7 @@ export default function Experience() {
                   </div>
                 </div>
                 <div className="relative flex justify-center">
-                  <div className={`relative z-10 mt-3 h-3 w-3 rounded-full ${c.dot} ${c.bg}`} />
+                  <div className={`relative z-10 mt-3 h-3 w-3 rounded-full ring-4 ring-void ${c.dot} ${c.bg}`} />
                 </div>
                 <SpotlightCard className="group p-6 lg:p-7">
                   <div className="flex items-start gap-4">
@@ -179,9 +173,7 @@ export default function Experience() {
               </motion.div>
             );
           })}
-          </div>
         </div>
-        </ParallaxLayer>
       </div>
     </section>
   );

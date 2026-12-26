@@ -74,9 +74,9 @@ export default function Cursor() {
 
     let raf = 0;
     const tick = () => {
-      // Slightly softer follow on the larger states so the ring feels weighty.
-      ring.x += (target.x - ring.x) * 0.24;
-      ring.y += (target.y - ring.y) * 0.24;
+      // Responsive, lag-free cursor ring follow
+      ring.x += (target.x - ring.x) * 0.3;
+      ring.y += (target.y - ring.y) * 0.3;
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ring.x}px, ${ring.y}px, 0) translate(-50%, -50%)`;
       }
@@ -109,7 +109,7 @@ export default function Cursor() {
       <div
         ref={dotRef}
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[2147483647] rounded-full border-2 border-void bg-acid"
+        className="pointer-events-none fixed left-0 top-0 z-[2147483647] rounded-full border-2 border-void bg-acid will-change-transform"
         style={{
           width: DOT[state],
           height: DOT[state],
@@ -122,7 +122,7 @@ export default function Cursor() {
       <div
         ref={ringRef}
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[2147483646] rounded-full border-2 border-acid transition-[width,height,opacity,border-width,background-color] duration-[220ms] [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]"
+        className="pointer-events-none fixed left-0 top-0 z-[2147483646] rounded-full border-2 border-acid will-change-transform transition-[width,height,opacity,border-width,background-color] duration-[220ms] [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]"
         style={{
           width: RING[state],
           height: RING[state],

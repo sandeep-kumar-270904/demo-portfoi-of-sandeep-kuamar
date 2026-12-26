@@ -34,7 +34,7 @@ export default function SpotlightCard({
       onPointerMove={onMove}
       whileHover={reduce || !interactive ? undefined : { y: -4, transition: SPRING_UI }}
       whileTap={reduce || !interactive ? undefined : { scale: 0.98, transition: { duration: 0.12 } }}
-      className={`spotlight-card relative overflow-hidden rounded-2xl border border-[rgba(255,255,255,0.09)] bg-card/85 backdrop-blur-md transition-colors duration-300 hover:border-acid/40 ${className}`}
+      className={`spotlight-card relative overflow-hidden rounded-2xl border border-[rgba(255,255,255,0.09)] bg-card transition-colors duration-300 hover:border-acid/40 ${className}`}
     >
       {children}
     </motion.div>
