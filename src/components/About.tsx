@@ -2,8 +2,9 @@ import { MapPin, Globe2, Languages, Github, Linkedin, Twitter, Youtube, Instagra
 import { SITE } from "@/config";
 import { usePersonalInfo } from "@/hooks/useSupabase";
 import { useSiteCopy } from "@/hooks/useSiteCopy";
-import { ParallaxLayer, SmoothReveal } from "./MotionPrimitives";
+import { MaskedHeading, ParallaxLayer, SmoothReveal } from "./MotionPrimitives";
 import SpotlightCard from "./SpotlightCard";
+import OwnerEditBadge from "./OwnerEditBadge";
 import NowPlaying from "./NowPlaying";
 
 function Trait({ icon, title, desc, idx }: { icon: string; title: string; desc: string; idx: number }) {
@@ -100,13 +101,14 @@ export default function About() {
             <div className="reveal flex items-center gap-3">
               <span className="h-px w-8 bg-acid" />
               <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">{t("about_eyebrow")}</span>
+              <OwnerEditBadge section="About" />
             </div>
             <h2
-              className="reveal mt-6 font-syne font-extrabold leading-[1.05]"
+              className="mt-6 font-syne font-extrabold leading-[1.05]"
               style={{ fontSize: "clamp(36px, 5.5vw, 70px)", letterSpacing: "-0.04em" }}
             >
-              <span className="text-ink">{t("about_title_a")}</span>
-              <span className="text-grad-acid">{t("about_title_b")}</span>
+              <MaskedHeading text={t("about_title_a")} className="text-ink" />
+              <MaskedHeading text={t("about_title_b")} className="text-grad-acid" baseDelay={0.08} />
             </h2>
             <SmoothReveal delay={0.08}>
               <p className="mt-7 text-[16px] leading-[1.85] text-ink-2">

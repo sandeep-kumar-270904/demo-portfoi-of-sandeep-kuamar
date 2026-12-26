@@ -2,7 +2,7 @@ import { useRef, type ReactNode } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 
 /**
- * Subtle scroll-linked entrance glide for sections without shrinking full-bleed backgrounds.
+ * Scroll-linked entrance glide for sections keeping full-bleed backgrounds crisp.
  */
 export default function ScrollStage({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -18,7 +18,7 @@ export default function ScrollStage({ children }: { children: ReactNode }) {
     mass: 0.45,
   });
 
-  const opacity = useTransform(smooth, [0, 0.12, 0.94, 1], [0.35, 1, 1, 0.85]);
+  const opacity = useTransform(smooth, [0, 0.08, 0.94, 1], [0.72, 1, 1, 0.88]);
 
   if (reduce) {
     return <div>{children}</div>;

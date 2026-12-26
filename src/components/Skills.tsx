@@ -3,8 +3,9 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useSkills } from "@/hooks/useSupabase";
 import { useSiteCopy } from "@/hooks/useSiteCopy";
 import type { DbSkill } from "@/data/skillsFallback";
-import { ParallaxLayer } from "@/components/MotionPrimitives";
+import { MaskedHeading, ParallaxLayer } from "@/components/MotionPrimitives";
 import SpotlightCard from "@/components/SpotlightCard";
+import OwnerEditBadge from "@/components/OwnerEditBadge";
 import { SPRING_UI, ease } from "@/lib/motion";
 
 type Tab = { key: string; label: string; icon: string };
@@ -97,13 +98,14 @@ export default function Skills() {
           <div className="reveal flex items-center gap-3">
             <span className="h-px w-8 bg-acid" />
             <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">{copy("skills_eyebrow")}</span>
+            <OwnerEditBadge section="Skills" />
           </div>
           <h2
-            className="reveal mt-6 font-syne font-extrabold leading-[1.05]"
+            className="mt-6 font-syne font-extrabold leading-[1.05]"
             style={{ fontSize: "clamp(36px, 5.5vw, 70px)", letterSpacing: "-0.04em" }}
           >
-            <span className="text-ink">{copy("skills_title_a")}</span>
-            <span className="text-grad-acid">{copy("skills_title_b")}</span>
+            <MaskedHeading text={copy("skills_title_a")} className="text-ink" />
+            <MaskedHeading text={copy("skills_title_b")} className="text-grad-acid" baseDelay={0.08} />
           </h2>
         </ParallaxLayer>
 

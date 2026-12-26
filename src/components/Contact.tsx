@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { SITE } from "@/config";
 import { useSiteCopy } from "@/hooks/useSiteCopy";
 import { useParallax, useIsTouchOrSmall } from "@/lib/motion";
-import { ParallaxLayer } from "@/components/MotionPrimitives";
+import { MaskedHeading, ParallaxLayer } from "@/components/MotionPrimitives";
 
 const Schema = z.object({
   name: z.string().trim().min(1, "Name required").max(100),
@@ -131,12 +131,12 @@ export default function Contact() {
           </div>
 
           <h2
-            className="reveal mt-8 font-syne font-extrabold"
+            className="mt-8 font-syne font-extrabold"
             style={{ fontSize: "clamp(48px, 8.5vw, 116px)", letterSpacing: "-0.055em", lineHeight: 0.88 }}
           >
-            <span className="block text-ink">{t("contact_title_a")}</span>
-            <span className="block text-stroke">{t("contact_title_b")}</span>
-            <span className="block text-grad-acid">{t("contact_title_c")}</span>
+            <span className="block"><MaskedHeading text={t("contact_title_a")} className="text-ink" /></span>
+            <span className="block"><MaskedHeading text={t("contact_title_b")} className="text-stroke" baseDelay={0.07} /></span>
+            <span className="block"><MaskedHeading text={t("contact_title_c")} className="text-grad-acid" baseDelay={0.14} /></span>
           </h2>
         </ParallaxLayer>
 

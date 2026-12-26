@@ -4,8 +4,9 @@ import { useSiteCopy } from "@/hooks/useSiteCopy";
 import BrandLogo from "@/components/BrandLogo";
 import type { DbExperience } from "@/data/experienceFallback";
 import { motion, useReducedMotion } from "framer-motion";
-import { ParallaxLayer } from "@/components/MotionPrimitives";
+import { MaskedHeading, ParallaxLayer } from "@/components/MotionPrimitives";
 import SpotlightCard from "@/components/SpotlightCard";
+import OwnerEditBadge from "@/components/OwnerEditBadge";
 import { SPRING_UI, ease } from "@/lib/motion";
 
 const colorMap: Record<string, { dot: string; text: string; pill: string; bg: string }> = {
@@ -70,14 +71,15 @@ export default function Experience() {
           <div className="reveal flex items-center gap-3">
             <span className="h-px w-8 bg-acid" />
             <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">{t("experience_eyebrow")}</span>
+            <OwnerEditBadge section="Experience" />
           </div>
           <h2
-            className="reveal mt-6 font-syne font-extrabold leading-[1.05]"
+            className="mt-6 font-syne font-extrabold leading-[1.05]"
             style={{ fontSize: "clamp(36px, 5.5vw, 70px)", letterSpacing: "-0.04em" }}
           >
-            <span className="text-ink">{t("experience_title_a")}</span>
-            <span className="text-stroke">{t("experience_title_b")}</span>{" "}
-            <span className="text-grad-acid">{t("experience_title_c")}</span>
+            <MaskedHeading text={t("experience_title_a")} className="text-ink" />
+            <MaskedHeading text={t("experience_title_b")} className="text-stroke" baseDelay={0.06} />{" "}
+            <MaskedHeading text={t("experience_title_c")} className="text-grad-acid" baseDelay={0.12} />
           </h2>
         </ParallaxLayer>
 

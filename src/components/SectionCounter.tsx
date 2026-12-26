@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { SPRING_UI } from "@/lib/motion";
 
-const SECTIONS = ["top", "about", "projects", "skills", "experience", "contact"];
+const SECTIONS = ["top", "about", "projects", "skills", "experience", "impact", "contact"];
 
 export default function SectionCounter() {
   const [active, setActive] = useState(0);

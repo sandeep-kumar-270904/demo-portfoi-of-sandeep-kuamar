@@ -8,7 +8,8 @@ import type { DbProject } from "@/data/projectsFallback";
 import { getProjectVisual, is3DWorldProject } from "@/data/projectVisuals";
 import type { Project, ProjectCategory } from "@/data/projects";
 import { useScrollParallax } from "@/hooks/useScrollParallax";
-import { ParallaxLayer } from "@/components/MotionPrimitives";
+import { MaskedHeading, ParallaxLayer } from "@/components/MotionPrimitives";
+import OwnerEditBadge from "@/components/OwnerEditBadge";
 import { SPRING_UI, ease } from "@/lib/motion";
 
 const ProjectWorld3D = lazy(() => import("@/components/ProjectWorld3D"));
@@ -249,13 +250,14 @@ export default function Projects() {
           <div className="reveal flex items-center gap-3">
             <span className="h-px w-8 bg-acid" />
             <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">{t("projects_eyebrow")}</span>
+            <OwnerEditBadge section="Projects" />
           </div>
           <h2
-            className="reveal mt-6 font-syne font-extrabold leading-[1.05]"
+            className="mt-6 font-syne font-extrabold leading-[1.05]"
             style={{ fontSize: "clamp(36px, 5.5vw, 70px)", letterSpacing: "-0.04em" }}
           >
-            <span className="text-ink">{t("projects_title_a")}</span>
-            <span className="text-grad-fire">{t("projects_title_b")}</span>
+            <MaskedHeading text={t("projects_title_a")} className="text-ink" />
+            <MaskedHeading text={t("projects_title_b")} className="text-grad-fire" baseDelay={0.08} />
           </h2>
         </ParallaxLayer>
 

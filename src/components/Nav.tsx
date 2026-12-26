@@ -15,13 +15,14 @@ const links = [
   { label: "Contact", href: "/#contact", id: "contact" },
 ];
 
-const SECTION_IDS = ["top", "about", "projects", "skills", "experience", "github", "writing", "contact"] as const;
+const SECTION_IDS = ["top", "about", "projects", "skills", "experience", "impact", "github", "writing", "contact"] as const;
 
 const TITLE_MAP: Record<string, string> = {
   about: "About",
   projects: "Projects",
   skills: "Skills",
   experience: "Experience",
+  impact: "Impact",
   github: "Open Source",
   writing: "Writing",
   contact: "Contact",
@@ -61,7 +62,7 @@ export default function Nav() {
       ? "blog"
       : pathname.startsWith("/projects")
         ? "projects"
-        : scrollSection === "experience"
+        : scrollSection === "experience" || scrollSection === "impact"
           ? "skills"
           : scrollSection === "writing"
             ? "blog"

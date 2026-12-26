@@ -16,6 +16,7 @@ import GitHub from "@/components/GitHub";
 
 import BlogSection from "@/components/BlogSection";
 import Contact from "@/components/Contact";
+import Impact from "@/components/Impact";
 import Footer from "@/components/Footer";
 import SectionCounter from "@/components/SectionCounter";
 import ScrollStage from "@/components/ScrollStage";
@@ -45,6 +46,7 @@ const Index = () => {
         <ScrollStage><Skills /></ScrollStage>
         <ScrollStage><Certificates /></ScrollStage>
         <ScrollStage><Experience /></ScrollStage>
+        <ScrollStage><Impact /></ScrollStage>
         <ScrollStage><Testimonials /></ScrollStage>
         <ScrollStage><GitHub /></ScrollStage>
         <ScrollStage><BlogSection /></ScrollStage>
