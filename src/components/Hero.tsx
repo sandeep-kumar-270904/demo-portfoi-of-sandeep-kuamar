@@ -3,6 +3,7 @@ import { Download } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import Terminal from "./Terminal";
 import ParticleNetwork from "./ParticleNetwork";
+import TiltCard from "./TiltCard";
 import { useCounter, useInView } from "@/hooks/useCounter";
 import MagneticButton from "./MagneticButton";
 import { SITE } from "@/config";
@@ -129,12 +130,12 @@ export default function Hero() {
   const k = reduce ? 0 : 1;
 
   // Multi-layer Lusion scroll-linked exit — background, grid, headline, copy, and terminal separate in depth.
-  const headY = useTransform(smoothScroll, [0, 1], [0, -110 * k]);
-  const copyY = useTransform(smoothScroll, [0, 1], [0, -68 * k]);
-  const termY = useTransform(smoothScroll, [0, 1], [0, -145 * k]);
-  const termScale = useTransform(smoothScroll, [0, 1], [1, 1 - 0.06 * k]);
-  const bgY = useTransform(smoothScroll, [0, 1], [0, 75 * k]);
-  const gridScrollY = useTransform(smoothScroll, [0, 1], [0, 40 * k]);
+  const headY = useTransform(smoothScroll, [0, 1], [0, -130 * k]);
+  const copyY = useTransform(smoothScroll, [0, 1], [0, -82 * k]);
+  const termY = useTransform(smoothScroll, [0, 1], [0, -170 * k]);
+  const termScale = useTransform(smoothScroll, [0, 1], [1, 1 - 0.07 * k]);
+  const bgY = useTransform(smoothScroll, [0, 1], [0, 95 * k]);
+  const gridScrollY = useTransform(smoothScroll, [0, 1], [0, 50 * k]);
   const contentOpacity = useTransform(smoothScroll, [0, 0.88], [1, reduce ? 1 : 0.14]);
 
   // Pointer depth — ambient in the back, strongest on the terminal.
@@ -162,7 +163,7 @@ export default function Hero() {
           className={`absolute -inset-[15%] ${reduce ? "" : "hero-ambient-glow"}`}
           style={{
             backgroundImage:
-              "radial-gradient(circle at 20% 26%, rgba(0, 255, 179, 0.18) 0%, transparent 44%), radial-gradient(circle at 80% 68%, rgba(124, 111, 255, 0.18) 0%, transparent 46%), radial-gradient(circle at 50% 48%, rgba(0, 184, 255, 0.11) 0%, transparent 52%)",
+              "radial-gradient(circle at 18% 24%, rgba(0, 255, 179, 0.24) 0%, transparent 45%), radial-gradient(circle at 82% 66%, rgba(124, 111, 255, 0.24) 0%, transparent 48%), radial-gradient(circle at 52% 48%, rgba(0, 184, 255, 0.14) 0%, transparent 52%)",
           }}
         />
       </motion.div>
@@ -256,8 +257,14 @@ export default function Hero() {
           className="min-w-0 lg:pl-6 will-change-transform"
           style={{ y: termY, x: termX, scale: termScale, translateZ: 0 }}
         >
-          <motion.div style={{ y: termTiltY }}>
-            <div className="reveal"><Terminal /></div>
+          <motion.div style={{ y: termTiltY }} className="relative">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-6 rounded-3xl bg-gradient-to-tr from-acid/20 via-cyan/10 to-plasma/20 opacity-70 blur-3xl"
+            />
+            <TiltCard className="reveal rounded-2xl" max={7}>
+              <Terminal />
+            </TiltCard>
           </motion.div>
         </motion.div>
       </motion.div>

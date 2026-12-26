@@ -3,20 +3,21 @@ import { SITE } from "@/config";
 import { usePersonalInfo } from "@/hooks/useSupabase";
 import { useSiteCopy } from "@/hooks/useSiteCopy";
 import { ParallaxLayer, SmoothReveal } from "./MotionPrimitives";
+import SpotlightCard from "./SpotlightCard";
 import NowPlaying from "./NowPlaying";
 
 function Trait({ icon, title, desc, idx }: { icon: string; title: string; desc: string; idx: number }) {
   return (
     <SmoothReveal delay={idx * 0.09}>
-      <div className="hairline-card group flex items-start gap-4 rounded-xl bg-card p-5 hover:bg-acid/5">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-soft-2 bg-surface text-lg">
+      <SpotlightCard className="group flex items-start gap-4 p-5">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-soft-2 bg-surface text-lg transition-colors group-hover:border-acid/40">
           {icon}
         </div>
         <div>
-          <h4 className="font-syne text-[16px] font-bold text-ink">{title}</h4>
+          <h4 className="font-syne text-[16px] font-bold text-ink transition-colors group-hover:text-acid">{title}</h4>
           <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">{desc}</p>
         </div>
-      </div>
+      </SpotlightCard>
     </SmoothReveal>
   );
 }
@@ -37,7 +38,7 @@ export default function About() {
   const socials = SOCIAL_DEFS.map((s) => ({ ...s, href: info?.[s.key] || s.fallback })).filter((s) => s.href);
 
   return (
-    <section id="about" className="relative overflow-hidden bg-base px-6 py-14 lg:py-24">
+    <section id="about" className="section-spotlight relative overflow-hidden bg-base px-6 py-14 lg:py-24">
       <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-16 lg:grid-cols-2 lg:gap-24">
         {/* Left — square profile photo with counter-depth aura + foreground parallax */}
         <div className="relative flex flex-col items-center lg:items-start">

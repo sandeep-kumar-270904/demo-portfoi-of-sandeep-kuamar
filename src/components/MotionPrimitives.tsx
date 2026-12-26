@@ -9,7 +9,7 @@ import { ease, useIsTouchOrSmall } from "@/lib/motion";
  */
 export function ParallaxLayer({
   children,
-  offset = 36,
+  offset = 54,
   className = "",
 }: {
   children: ReactNode;
@@ -24,9 +24,9 @@ export function ParallaxLayer({
     offset: ["start end", "end start"],
   });
   const smooth = useSpring(scrollYProgress, {
-    stiffness: 95,
-    damping: 26,
-    mass: 0.45,
+    stiffness: 75,
+    damping: 22,
+    mass: 0.5,
   });
   const y = useTransform(smooth, [0, 1], [offset, -offset]);
 
@@ -44,12 +44,12 @@ export function ParallaxLayer({
 }
 
 /**
- * Smooth editorial pop-up reveal from a disappeared state (opacity 0, y 38, scale 0.95).
+ * Smooth editorial pop-up reveal from a disappeared state (opacity 0, y 48, scale 0.93).
  */
 export function SmoothReveal({
   children,
   delay = 0,
-  y = 38,
+  y = 48,
   className = "",
 }: {
   children: ReactNode;
@@ -63,10 +63,10 @@ export function SmoothReveal({
   }
   return (
     <motion.div
-      initial={{ opacity: 0, y, scale: 0.95 }}
+      initial={{ opacity: 0, y, scale: 0.93 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: 0.78, delay, ease: ease.out }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.88, delay, ease: ease.out }}
       className={`will-change-transform ${className}`}
     >
       {children}

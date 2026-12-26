@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,27 @@ const TITLE_MAP: Record<string, string> = {
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    if (typeof window === "undefined") return "dark";
+    try {
+      const saved = localStorage.getItem("portfolio-theme");
+      if (saved === "light" || saved === "dark") return saved;
+    } catch { /* ignore */ }
+    return "dark";
+  });
   const reduce = useReducedMotion();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "light") root.classList.add("light");
+    else root.classList.remove("light");
+    try { localStorage.setItem("portfolio-theme", theme); } catch { /* ignore */ }
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
+  const openPalette = () => {
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, metaKey: true, bubbles: true }));
+  };
   const { pathname } = useLocation();
   const scrollSection = useActiveSection(SECTION_IDS, TITLE_MAP);
   const { scrollYProgress } = useScroll();
@@ -111,10 +131,38 @@ export default function Nav() {
             })}
           </ul>
 
-          <div className="flex items-center gap-2 lg:ml-2 lg:border-l lg:border-border lg:pl-2">
+          <div className="flex items-center gap-1.5 lg:ml-2 lg:border-l lg:border-border lg:pl-2">
+            <button
+              type="button"
+              onClick={openPalette}
+              aria-label="Open command palette"
+              title="Search (⌘K)"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-soft-2 bg-surface/60 px-2.5 py-1 font-mono text-[10px] text-ink-2 transition-colors hover:border-acid/40 hover:text-acid"
+            >
+              <Search size={11} />
+              <span>⌘K</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-soft-2 bg-surface/60 text-ink-2 transition-colors hover:border-acid/40 hover:text-acid"
+            >
+              <motion.span
+                key={theme}
+                initial={reduce ? false : { rotate: -45, scale: 0.7, opacity: 0 }}
+                animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                transition={{ duration: 0.25, ease: ease.out }}
+              >
+                {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+              </motion.span>
+            </button>
+
             <Link
               to="/#contact"
-              className="press hidden md:inline-flex items-center rounded-full bg-acid px-3.5 py-1.5 font-syne text-[12px] font-bold text-void transition-all duration-200 hover:-translate-y-0.5 hover:glow-acid"
+              className="press hidden md:inline-flex items-center whitespace-nowrap rounded-full bg-acid px-3.5 py-1.5 font-syne text-[12px] font-bold text-void transition-all duration-200 hover:-translate-y-0.5 hover:glow-acid"
             >
               Hire Me →
             </Link>

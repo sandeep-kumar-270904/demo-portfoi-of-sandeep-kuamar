@@ -2,11 +2,12 @@ import { useMemo } from "react";
 import { useCounter, useInView } from "@/hooks/useCounter";
 import { useGitHubStats } from "@/hooks/useGitHubStats";
 import { ParallaxLayer } from "@/components/MotionPrimitives";
+import SpotlightCard from "@/components/SpotlightCard";
 
 function StatCard({ value, suffix, label, hint, gradient, start }: { value: number; suffix: string; label: string; hint?: string; gradient: string; start: boolean }) {
   const v = useCounter(value, 1200, start);
   return (
-    <div className="hairline-card rounded-2xl bg-card p-6">
+    <SpotlightCard className="p-6">
       <div className={`font-syne text-[40px] font-extrabold leading-none ${gradient}`}>
         {v}
         {suffix}
@@ -15,7 +16,7 @@ function StatCard({ value, suffix, label, hint, gradient, start }: { value: numb
       {hint && (
         <div className="mt-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{hint}</div>
       )}
-    </div>
+    </SpotlightCard>
   );
 }
 
@@ -60,7 +61,7 @@ export default function GitHub() {
   const repos = (data?.recentRepos?.length ? data.recentRepos : data?.pinnedRepos ?? []).slice(0, 6);
 
   return (
-    <section id="github" className="relative overflow-hidden bg-void px-6 py-14 lg:py-24">
+    <section id="github" className="section-spotlight relative overflow-hidden bg-void px-6 py-14 lg:py-24">
       <div className="mx-auto max-w-[1320px]" ref={ref}>
         <ParallaxLayer offset={-20}>
           <div className="reveal flex items-center gap-3">

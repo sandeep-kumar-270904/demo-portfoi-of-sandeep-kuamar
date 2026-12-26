@@ -5,6 +5,7 @@ import BrandLogo from "@/components/BrandLogo";
 import type { DbExperience } from "@/data/experienceFallback";
 import { motion, useReducedMotion } from "framer-motion";
 import { ParallaxLayer } from "@/components/MotionPrimitives";
+import SpotlightCard from "@/components/SpotlightCard";
 import { SPRING_UI, ease } from "@/lib/motion";
 
 const colorMap: Record<string, { dot: string; text: string; pill: string; bg: string }> = {
@@ -63,7 +64,7 @@ export default function Experience() {
   }, [items.length]);
 
   return (
-    <section id="experience" className="relative bg-void px-6 py-14 lg:py-24">
+    <section id="experience" className="section-spotlight relative bg-void px-6 py-14 lg:py-24">
       <div className="mx-auto max-w-[1320px]">
         <ParallaxLayer offset={-20}>
           <div className="reveal flex items-center gap-3">
@@ -154,7 +155,7 @@ export default function Experience() {
                 <div className="relative flex justify-center">
                   <div className={`relative z-10 mt-3 h-3 w-3 rounded-full ${c.dot} ${c.bg}`} />
                 </div>
-                <div className="hairline-card group rounded-xl bg-card p-6 lg:p-7">
+                <SpotlightCard className="group p-6 lg:p-7">
                   <div className="flex items-start gap-4">
                     <BrandLogo src={it.company_logo_url} name={it.company} />
                     <div className="min-w-0">
@@ -172,7 +173,7 @@ export default function Experience() {
                       ))}
                     </ul>
                   )}
-                </div>
+                </SpotlightCard>
               </motion.div>
             );
           })}

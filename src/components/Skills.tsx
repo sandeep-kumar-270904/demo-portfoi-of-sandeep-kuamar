@@ -4,6 +4,7 @@ import { useSkills } from "@/hooks/useSupabase";
 import { useSiteCopy } from "@/hooks/useSiteCopy";
 import type { DbSkill } from "@/data/skillsFallback";
 import { ParallaxLayer } from "@/components/MotionPrimitives";
+import SpotlightCard from "@/components/SpotlightCard";
 import { SPRING_UI, ease } from "@/lib/motion";
 
 type Tab = { key: string; label: string; icon: string };
@@ -23,50 +24,50 @@ function tagFor(level: number | null): "EXPERT" | "ADVANCED" | "INTERMEDIATE" {
   return "INTERMEDIATE";
 }
 
-function SkillBar({ s, active, idx, reduce }: { s: DbSkill; active: boolean; idx: number; reduce: boolean | null }) {
+function SkillBar({ s, idx, reduce }: { s: DbSkill; idx: number; reduce: boolean | null }) {
   const tag = tagFor(s.level);
   const level = s.level ?? 0;
   return (
     <motion.div
-      initial={reduce ? false : { opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={reduce ? false : { opacity: 0, y: 24, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={reduce ? { duration: 0 } : { ...SPRING_UI, delay: idx * 0.07 }}
-      whileTap={reduce ? undefined : { scale: 0.97, transition: { duration: 0.12 } }}
-      className="hairline-card rounded-xl bg-card p-5"
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-soft-2 bg-surface text-base">
-            {s.icon ?? "•"}
+      <SpotlightCard className="p-5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-soft-2 bg-surface text-base">
+              {s.icon ?? "•"}
+            </div>
+            <span className="font-syne text-[15px] font-bold text-ink truncate">{s.name}</span>
           </div>
-          <span className="font-syne text-[15px] font-bold text-ink truncate">{s.name}</span>
+          <div className="flex items-center gap-3 shrink-0">
+            <span
+              className={`font-mono text-[9px] uppercase tracking-widest ${
+                tag === "EXPERT" ? "text-acid" : tag === "ADVANCED" ? "text-cyan" : "text-muted-foreground"
+              }`}
+            >
+              {tag}
+            </span>
+            <span className="font-mono text-[11px] text-ink-2">{level}%</span>
+          </div>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
-          <span
-            className={`font-mono text-[9px] uppercase tracking-widest ${
-              tag === "EXPERT" ? "text-acid" : tag === "ADVANCED" ? "text-cyan" : "text-muted-foreground"
-            }`}
+        <div className="group/bar relative mt-4 h-1.5 w-full overflow-hidden rounded-full bg-void">
+          <motion.div
+            initial={reduce ? { scaleX: 1 } : { scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={reduce ? { duration: 0 } : { duration: 0.9, delay: idx * 0.06, ease: ease.out }}
+            className="relative h-full origin-left rounded-full bg-acid transition-shadow duration-300 group-hover/bar:shadow-[0_0_14px_hsl(var(--acid)/0.7)]"
+            style={{
+              width: `${level}%`,
+              boxShadow: "0 0 12px hsl(var(--acid)/0.5)",
+            }}
           >
-            {tag}
-          </span>
-          <span className="font-mono text-[11px] text-ink-2">{level}%</span>
+            <span className="absolute inset-0 animate-shimmer bg-[linear-gradient(90deg,transparent_0%,rgba(255,255,255,0.35)_50%,transparent_100%)] bg-[length:200%_100%]" />
+          </motion.div>
         </div>
-      </div>
-      <div className="group/bar relative mt-4 h-1.5 w-full overflow-hidden rounded-full bg-void">
-        <div
-          key={active ? "on" : "off"}
-          className="relative h-full rounded-full bg-acid transition-shadow duration-300 group-hover/bar:shadow-[0_0_12px_hsl(var(--acid)/0.6)]"
-          style={{
-             width: `${level}%`,
-             transform: active ? "scaleX(1)" : "scaleX(0)",
-             transformOrigin: "left",
-             transition: reduce ? "none" : "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
-            boxShadow: "0 0 12px hsl(var(--acid)/0.5)",
-          }}
-        >
-          <span className="absolute inset-0 animate-shimmer bg-[linear-gradient(90deg,transparent_0%,rgba(255,255,255,0.35)_50%,transparent_100%)] bg-[length:200%_100%]" />
-        </div>
-      </div>
+      </SpotlightCard>
     </motion.div>
   );
 }
@@ -90,7 +91,7 @@ export default function Skills() {
   const tab = tabs[safeIdx];
 
   return (
-    <section id="skills" className="relative bg-base px-6 py-14 lg:py-24">
+    <section id="skills" className="section-spotlight relative bg-base px-6 py-14 lg:py-24">
       <div className="mx-auto max-w-[1320px]">
         <ParallaxLayer offset={-20}>
           <div className="reveal flex items-center gap-3">
@@ -158,7 +159,7 @@ export default function Skills() {
                 </p>
                 <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {tab.skills.map((s, idx) => (
-                    <SkillBar key={s.id} s={s} active={true} idx={idx} reduce={reduce} />
+                    <SkillBar key={s.id} s={s} idx={idx} reduce={reduce} />
                   ))}
                 </div>
               </motion.div>

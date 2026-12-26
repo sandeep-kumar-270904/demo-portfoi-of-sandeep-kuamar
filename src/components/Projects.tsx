@@ -119,6 +119,11 @@ function FeaturedCard({ p, reduce, immediate }: { p: Project; reduce: boolean | 
                 <span className="absolute left-6 top-6 font-mono text-[11px] uppercase tracking-widest text-acid">
                   {p.number}
                 </span>
+                {is3DWorldProject(p.slug) && (
+                  <span className="absolute right-6 top-6 rounded-full border border-acid/40 bg-void/80 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-acid backdrop-blur">
+                    Interactive 3D ✦
+                  </span>
+                )}
                 <span className="absolute bottom-6 left-6 font-syne text-[30px] font-extrabold leading-none text-ink transition-transform duration-300 ease-out group-hover:translate-x-1 lg:text-[34px]">
                   {p.name}
                 </span>
@@ -238,7 +243,7 @@ export default function Projects() {
   const [featured, ...rest] = filtered;
 
   return (
-    <section id="projects" className="relative bg-void px-6 py-14 lg:py-24">
+    <section id="projects" className="section-spotlight relative bg-void px-6 py-14 lg:py-24">
       <div className="mx-auto max-w-[1320px]">
         <ParallaxLayer offset={-22}>
           <div className="reveal flex items-center gap-3">

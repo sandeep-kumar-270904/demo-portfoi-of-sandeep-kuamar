@@ -3,6 +3,7 @@ import { useCertificates } from "@/hooks/useSupabase";
 import { useSiteCopy } from "@/hooks/useSiteCopy";
 import BrandLogo from "@/components/BrandLogo";
 import { ParallaxLayer } from "@/components/MotionPrimitives";
+import SpotlightCard from "@/components/SpotlightCard";
 import type { DbCertificate } from "@/data/certificatesFallback";
 
 function isRealUrl(url: string | null | undefined) {
@@ -25,11 +26,8 @@ function Card({ c, idx }: { c: DbCertificate; idx: number }) {
   const verified = isRealUrl(c.verify_url);
   const dateLabel = formatDate(c.issue_date);
   return (
-    <ParallaxLayer offset={idx % 3 === 1 ? 26 : 12}>
-      <div
-        className="reveal hairline-card group flex h-full flex-col rounded-2xl bg-card p-6 hover:shadow-[0_25px_60px_-25px_rgba(0,255,179,0.28)]"
-        style={{ transitionDelay: `${idx * 85}ms` }}
-      >
+    <ParallaxLayer offset={idx % 3 === 1 ? 30 : 14}>
+      <SpotlightCard className="reveal group flex h-full flex-col p-6 hover:shadow-[0_25px_60px_-25px_rgba(0,255,179,0.28)]">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <BrandLogo src={c.issuer_logo_url} name={c.issuer} />
@@ -66,7 +64,7 @@ function Card({ c, idx }: { c: DbCertificate; idx: number }) {
           </a>
         )}
       </div>
-      </div>
+      </SpotlightCard>
     </ParallaxLayer>
   );
 }
@@ -78,7 +76,7 @@ export default function Certificates() {
   if (items.length === 0) return null;
 
   return (
-    <section id="certificates" className="relative bg-void px-6 py-14 lg:py-24">
+    <section id="certificates" className="section-spotlight relative bg-void px-6 py-14 lg:py-24">
       <div className="mx-auto max-w-[1320px]">
         <ParallaxLayer offset={-20}>
           <div className="reveal flex items-center gap-3">
