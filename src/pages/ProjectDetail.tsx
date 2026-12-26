@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -21,8 +21,10 @@ import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { useProjects } from "@/hooks/useSupabase";
-import { getProjectVisual } from "@/data/projectVisuals";
-import { ease, duration, stagger, item, staggerParent } from "@/lib/motion";
+import { getProjectVisual, is3DWorldProject } from "@/data/projectVisuals";
+import { ease, duration, stagger, item, staggerParent, SPRING_UI } from "@/lib/motion";
+
+const ProjectWorld3D = lazy(() => import("@/components/ProjectWorld3D"));
 
 /* ---------- helpers ---------- */
 function slugOf(r: { tags?: string[]; title: string }) {
@@ -130,14 +132,23 @@ function MediaSlot({
           {hasCarousel && (
             <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-void/60 px-2.5 py-1.5 backdrop-blur">
               {imgs.map((_, i) => (
-                <button
+                <motion.button
                   key={i}
                   aria-label={`Show image ${i + 1}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     setIdx(i);
                   }}
-                  className={`h-1.5 rounded-full transition-all ${
+                  animate={
+                    reduce
+                      ? undefined
+                      : {
+                          width: i === idx ? 20 : 6,
+                          borderRadius: i === idx ? 999 : 999,
+                        }
+                  }
+                  transition={reduce ? { duration: 0 } : { ...SPRING_UI, duration: 0.3 }}
+                  className={`h-1.5 rounded-full ${
                     i === idx ? "w-5 bg-acid" : "w-1.5 bg-ink-2/50 hover:bg-ink-2"
                   }`}
                 />
@@ -169,7 +180,7 @@ function MediaSlot({
 function Reveal({
   children,
   delay = 0,
-  y = 24,
+  y = 20,
   className,
 }: {
   children: React.ReactNode;
@@ -183,8 +194,8 @@ function Reveal({
       className={className}
       initial={reduce ? { opacity: 1 } : { opacity: 0, y }}
       whileInView={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6, ease: ease.brand, delay: reduce ? 0 : delay }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.6, ease: ease.out, delay: reduce ? 0 : delay }}
     >
       {children}
     </motion.div>
@@ -209,7 +220,7 @@ function CountUpValue({ value }: { value: string }) {
         if (!e.isIntersecting || started) return;
         started = true;
         const t0 = performance.now();
-        const dur = 1400;
+        const dur = 1200;
         const step = (t: number) => {
           const p = Math.min(1, (t - t0) / dur);
           const eased = 1 - Math.pow(1 - p, 3);
@@ -618,8 +629,13 @@ export default function ProjectDetail() {
   }
 
   const heroSlug = slugOf(project);
+  const has3DWorld = is3DWorldProject(heroSlug);
   const hero = project.image_url ? (
     <img src={project.image_url} alt={project.title} className="h-full w-full object-cover" />
+  ) : has3DWorld ? (
+    <Suspense fallback={getProjectVisual(heroSlug)}>
+      <ProjectWorld3D slug={heroSlug} />
+    </Suspense>
   ) : (
     getProjectVisual(heroSlug)
   );
@@ -842,6 +858,14 @@ export default function ProjectDetail() {
                     Close video
                   </button>
                 </div>
+              ) : has3DWorld && heroImages.length === 0 ? (
+                <Suspense fallback={<div className="aspect-[16/8] w-full rounded-3xl border border-[rgba(255,255,255,0.08)] bg-card" />}>
+                  <ProjectWorld3D
+                    slug={heroSlug}
+                    interactive
+                    className="aspect-[16/8] w-full rounded-3xl border border-[rgba(255,255,255,0.08)]"
+                  />
+                </Suspense>
               ) : (
                 <MediaSlot
                   ratio="aspect-[16/8]"

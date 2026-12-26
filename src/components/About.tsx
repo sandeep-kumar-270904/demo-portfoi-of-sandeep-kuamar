@@ -1,12 +1,14 @@
 import { MapPin, Globe2, Languages, Github, Linkedin, Twitter, Youtube, Instagram, Code2 } from "lucide-react";
+import { motion } from "framer-motion";
 import { SITE } from "@/config";
 import { usePersonalInfo } from "@/hooks/useSupabase";
 import { useSiteCopy } from "@/hooks/useSiteCopy";
+import { useParallax, useIsTouchOrSmall } from "@/lib/motion";
 import NowPlaying from "./NowPlaying";
 
 function Trait({ icon, title, desc }: { icon: string; title: string; desc: string }) {
   return (
-    <div className="reveal group flex items-start gap-4 rounded-xl border border-soft-2 bg-card p-5 transition-all duration-300 hover:border-acid/40 hover:bg-acid/5">
+    <div className="reveal hairline-card group flex items-start gap-4 rounded-xl bg-card p-5 hover:bg-acid/5">
       <div className="grid h-10 w-10 place-items-center rounded-lg border border-soft-2 bg-surface text-lg">
         {icon}
       </div>
@@ -30,15 +32,20 @@ const SOCIAL_DEFS: { key: string; fallback: string; label: string; Icon: typeof 
 export default function About() {
   const { data: info } = usePersonalInfo();
   const { t } = useSiteCopy();
+  const isTouch = useIsTouchOrSmall();
+  const { ref: photoRef, y: photoParallaxY } = useParallax<HTMLDivElement>(0.04);
   const photoUrl = info?.profile_photo_url;
   const socials = SOCIAL_DEFS.map((s) => ({ ...s, href: info?.[s.key] || s.fallback })).filter((s) => s.href);
 
   return (
     <section id="about" className="relative bg-base px-6 py-14 lg:py-24">
       <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-16 lg:grid-cols-2 lg:gap-24">
-        {/* Left — square profile photo */}
-        <div className="reveal relative flex flex-col items-center lg:items-start">
-          <div className="relative">
+        {/* Left — square profile photo with subtle Lusion depth */}
+        <div ref={photoRef} className="reveal relative flex flex-col items-center lg:items-start">
+          <motion.div
+            className="relative will-change-transform"
+            style={isTouch ? undefined : { y: photoParallaxY }}
+          >
             <div className="absolute -inset-3 rounded-2xl bg-gradient-to-br from-acid/30 via-cyan/10 to-plasma/20 blur-2xl opacity-60" />
             <div className="relative h-[320px] w-[320px] overflow-hidden rounded-2xl border border-acid/40 bg-surface shadow-[0_20px_60px_-20px_hsl(var(--acid)/0.4)] lg:h-[380px] lg:w-[380px]">
               {photoUrl ? (
@@ -60,7 +67,7 @@ export default function About() {
                 {SITE.isAvailable ? "Available" : "Booked"}
               </span>
             </div>
-          </div>
+          </motion.div>
 
           {/* Socials below photo */}
           {socials.length > 0 && (
@@ -73,7 +80,7 @@ export default function About() {
                   rel="noreferrer"
                   aria-label={label}
                   title={label}
-                  className="group grid h-11 w-11 place-items-center rounded-xl border border-soft-2 bg-card text-ink-2 transition-all hover:-translate-y-0.5 hover:border-acid/50 hover:text-acid hover:shadow-[0_10px_30px_-10px_hsl(var(--acid)/0.5)]"
+                  className="hairline-pill group grid h-11 w-11 place-items-center rounded-xl bg-card text-ink-2 hover:text-acid hover:shadow-[0_10px_30px_-10px_hsl(var(--acid)/0.5)]"
                 >
                   <Icon size={18} />
                 </a>

@@ -12,7 +12,7 @@ function createRevealController() {
     const parent = element.parentElement;
     const siblings = parent ? [...parent.children].filter((child) => child.matches(selector)) : [];
     const index = Math.max(0, siblings.indexOf(element));
-    (element as HTMLElement).style.setProperty("--reveal-delay", `${Math.min(index, 4) * 65}ms`);
+    (element as HTMLElement).style.setProperty("--reveal-delay", `${index * 70}ms`);
     element.classList.add("is-visible");
     observer.unobserve(element);
   };
@@ -20,10 +20,10 @@ function createRevealController() {
     entries.filter((entry) => entry.isIntersecting)
       .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
       .forEach((entry) => reveal(entry.target));
-  }, { threshold: 0, rootMargin: "0px 0px -36px 0px" });
+  }, { threshold: 0.15, rootMargin: "0px" });
   const scan = () => {
     document.querySelectorAll(`${selector.split(", ").map((s) => `${s}:not(.is-visible)`).join(", ")}`).forEach((element) => {
-      if (preference.matches) {
+      if (preference.matches || element.getBoundingClientRect().bottom < 0) {
         reveal(element);
       } else if (!observed.has(element)) {
         observed.add(element);

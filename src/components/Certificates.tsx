@@ -25,8 +25,8 @@ function Card({ c, idx }: { c: DbCertificate; idx: number }) {
   const dateLabel = formatDate(c.issue_date);
   return (
     <div
-      className="reveal group flex h-full flex-col rounded-2xl border border-soft-2 bg-card p-6 transition-all duration-500 hover:-translate-y-1.5 hover:border-acid/40 hover:shadow-[0_25px_60px_-25px_rgba(0,255,179,0.28)]"
-      style={{ transitionDelay: `${idx * 60}ms` }}
+      className="reveal hairline-card group flex h-full flex-col rounded-2xl bg-card p-6 hover:shadow-[0_25px_60px_-25px_rgba(0,255,179,0.28)]"
+      style={{ transitionDelay: `${idx * 70}ms` }}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -58,7 +58,7 @@ function Card({ c, idx }: { c: DbCertificate; idx: number }) {
             href={c.verify_url as string}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg border border-soft-2 bg-surface px-4 py-2 font-mono text-[11px] uppercase tracking-widest text-ink-2 transition-all hover:border-acid/50 hover:bg-acid/10 hover:text-acid"
+            className="hairline-pill inline-flex items-center gap-2 rounded-lg bg-surface px-4 py-2 font-mono text-[11px] uppercase tracking-widest text-ink-2 hover:bg-acid/10 hover:text-acid"
           >
             Verify <ExternalLink size={12} />
           </a>

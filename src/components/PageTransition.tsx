@@ -13,10 +13,10 @@ const PageTransition = forwardRef<HTMLDivElement, { children: ReactNode }>(funct
     <motion.div
       ref={ref}
       className="relative w-full"
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -6 }}
-      transition={{ duration: duration.md, ease: ease.brand }}
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1, transitionEnd: { transform: "none" } }}
+      exit={{ opacity: 0, scale: 0.98 }}
+      transition={{ duration: duration.page, ease: ease.out }}
     >
       {children}
     </motion.div>

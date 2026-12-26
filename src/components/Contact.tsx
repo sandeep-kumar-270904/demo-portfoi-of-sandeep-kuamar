@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Github, Linkedin, Twitter, Code2, Mail } from "lucide-react";
+import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { z } from "zod";
 import MagneticButton from "./MagneticButton";
 import { supabase } from "@/integrations/supabase/client";
 import { SITE } from "@/config";
 import { useSiteCopy } from "@/hooks/useSiteCopy";
+import { useParallax, useIsTouchOrSmall } from "@/lib/motion";
 
 const Schema = z.object({
   name: z.string().trim().min(1, "Name required").max(100),
@@ -31,6 +33,8 @@ export default function Contact() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const { t } = useSiteCopy();
+  const isTouch = useIsTouchOrSmall();
+  const { ref: sectionRef, y: glowY } = useParallax<HTMLElement>(0.05);
 
   const copyEmail = async () => {
     try {
@@ -65,13 +69,33 @@ export default function Contact() {
       });
       if (dbErr) throw dbErr;
 
-      // Email — pass everything so the Resend function can include budget if it chooses to.
-      const { error: fnErr } = await supabase.functions.invoke("send-contact", {
+      // Email — deliver directly to owner inbox via send-contact edge function
+      const { data: fnData, error: fnErr } = await supabase.functions.invoke<{
+        success?: boolean;
+        error?: string;
+      }>("send-contact", {
         body: parsed.data,
       });
-      if (fnErr) throw fnErr;
+      if (fnErr || fnData?.success === false) {
+        const msg = fnErr?.message || fnData?.error || "Email delivery failed";
+        const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent(
+          parsed.data.subject || `Portfolio inquiry from ${parsed.data.name}`,
+        )}&body=${encodeURIComponent(
+          `${parsed.data.message}\n\n— ${parsed.data.name} (${parsed.data.email}) · Budget: ${parsed.data.budget_range || "Not specified"}`,
+        )}`;
+        toast.error("Saved to inbox, but email dispatch failed.", {
+          description: msg,
+          action: {
+            label: "Send via Email",
+            onClick: () => {
+              window.location.href = mailto;
+            },
+          },
+        });
+        return;
+      }
 
-      toast.success("Message sent — I'll reply within 24 hours.");
+      toast.success("Message sent to inbox — I'll reply within 24 hours.");
       setForm({ name: "", email: "", subject: "", message: "" });
       setBudgetIdx(0);
     } catch (err: unknown) {
@@ -86,14 +110,13 @@ export default function Contact() {
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
   return (
-    <section id="contact" className="relative overflow-hidden bg-base px-6 py-14 lg:py-24">
-      <div
-        className="pointer-events-none absolute inset-0 opacity-40"
+    <section ref={sectionRef} id="contact" className="relative overflow-hidden bg-base px-6 py-14 lg:py-24">
+      <motion.div
+        className="pointer-events-none absolute inset-0 opacity-40 will-change-transform"
         style={{
+          y: isTouch ? 0 : glowY,
           backgroundImage:
             "radial-gradient(circle at 30% 20%, hsl(var(--acid)/0.18), transparent 40%), radial-gradient(circle at 70% 80%, hsl(var(--plasma)/0.15), transparent 45%)",
-          backgroundSize: "200% 200%",
-          animation: "mesh-shift 16s ease-in-out infinite",
         }}
       />
       <div className="pointer-events-none absolute left-1/2 top-0 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/3 rounded-full bg-acid/10 blur-3xl" />
@@ -133,7 +156,7 @@ export default function Contact() {
               href={s.href}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-soft-2 bg-card px-4 py-2 font-mono text-[12px] text-ink-2 transition-all hover:border-acid/50 hover:bg-acid/10 hover:text-acid"
+              className="hairline-pill inline-flex items-center gap-2 rounded-full bg-card px-4 py-2 font-mono text-[12px] text-ink-2 hover:bg-acid/10 hover:text-acid"
             >
               {s.icon} {s.label}
             </a>

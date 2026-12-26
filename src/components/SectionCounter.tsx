@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { SPRING_UI } from "@/lib/motion";
 
 const SECTIONS = ["top", "about", "projects", "skills", "experience", "contact"];
 
 export default function SectionCounter() {
   const [active, setActive] = useState(0);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     const onScroll = () => {
@@ -30,9 +33,18 @@ export default function SectionCounter() {
       </span>
       <div className="ml-2 flex gap-1.5">
         {SECTIONS.map((_, i) => (
-          <span
+          <motion.span
             key={i}
-            className={`h-1 rounded-full transition-all ${
+            animate={
+              reduce
+                ? undefined
+                : {
+                    width: i === active ? 20 : 4,
+                    borderRadius: 999,
+                  }
+            }
+            transition={reduce ? { duration: 0 } : { ...SPRING_UI, duration: 0.3 }}
+            className={`h-1 rounded-full ${
               i === active ? "w-5 bg-acid" : "w-1 bg-dim"
             }`}
           />

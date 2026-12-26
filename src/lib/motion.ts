@@ -22,15 +22,25 @@ export const ease = {
   sweep: [0.76, 0, 0.24, 1] as const,
 };
 
+// Physics-based spring for interactive UI (tabs, filters, modals, cards)
+export const SPRING_UI = {
+  type: "spring",
+  stiffness: 260,
+  damping: 24,
+  mass: 0.8,
+} as const;
+
 // Motion budget (seconds)
 export const duration = {
-  micro: 0.22,
+  press: 0.12,
+  micro: 0.2,
   xs: 0.25,
+  page: 0.35,
   ui: 0.42,
   sm: 0.4,
   md: 0.6,
-  reveal: 0.78,
-  lg: 0.8,
+  reveal: 0.6,
+  lg: 0.6,
   xl: 1.1,
   cinematic: 1.3,
 };
@@ -44,17 +54,18 @@ export const stagger = {
 };
 
 export const tx = {
-  micro: { duration: duration.micro, ease: ease.brand } as Transition,
-  page: { duration: duration.md, ease: ease.brand } as Transition,
-  section: { duration: duration.lg, ease: ease.out } as Transition,
-  reveal: { duration: duration.reveal, ease: ease.brand } as Transition,
-  item: { duration: duration.sm, ease: ease.out } as Transition,
+  micro: { duration: duration.micro, ease: ease.out } as Transition,
+  page: { duration: duration.page, ease: ease.out } as Transition,
+  section: { duration: duration.md, ease: ease.out } as Transition,
+  reveal: { duration: duration.reveal, ease: ease.out } as Transition,
+  item: { duration: duration.md, ease: ease.out } as Transition,
+  spring: SPRING_UI as Transition,
   sweep: { duration: duration.md, ease: ease.sweep } as Transition,
   hero: { duration: duration.xl, ease: ease.brand } as Transition,
 };
 
 export const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { opacity: 0, y: 20 },
   show: { opacity: 1, y: 0, transition: tx.section },
 };
 

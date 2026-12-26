@@ -8,6 +8,7 @@ const corsHeaders = {
 };
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
+const RESEND_DIRECT_URL = "https://api.resend.com";
 
 // Owner inbox (where messages are delivered). Update via env var if desired.
 const OWNER_EMAIL = Deno.env.get("OWNER_EMAIL") ?? "edhubillisandeepkumar1234@gmail.com";
@@ -17,6 +18,7 @@ const BodySchema = z.object({
   email: z.string().trim().email().max(255),
   subject: z.string().trim().max(150).optional().default(""),
   message: z.string().trim().min(1).max(5000),
+  budget_range: z.string().trim().max(40).optional().default(""),
 });
 
 function escape(html: string) {
@@ -35,8 +37,21 @@ serve(async (req) => {
   try {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
     if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY not configured");
+
+    const emailEndpoint = LOVABLE_API_KEY
+      ? `${GATEWAY_URL}/emails`
+      : `${RESEND_DIRECT_URL}/emails`;
+    const emailHeaders: Record<string, string> = LOVABLE_API_KEY
+      ? {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          "X-Connection-Api-Key": RESEND_API_KEY,
+        }
+      : {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${RESEND_API_KEY}`,
+        };
 
     const json = await req.json().catch(() => ({}));
     const parsed = BodySchema.safeParse(json);
@@ -47,10 +62,11 @@ serve(async (req) => {
       );
     }
 
-    const { name, email, subject, message } = parsed.data;
+    const { name, email, subject, message, budget_range } = parsed.data;
     const safeName = escape(name);
     const safeEmail = escape(email);
     const safeSubject = escape(subject || "(no subject)");
+    const safeBudget = escape(budget_range || "Not specified");
     const safeMessage = escape(message).replace(/\n/g, "<br>");
 
     // 1) Notify owner
@@ -58,19 +74,16 @@ serve(async (req) => {
       <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#0d0d18;">
         <h2 style="margin:0 0 16px;font-size:20px;">New portfolio inquiry</h2>
         <p style="margin:0 0 8px;"><strong>From:</strong> ${safeName} &lt;${safeEmail}&gt;</p>
-        <p style="margin:0 0 16px;"><strong>Subject:</strong> ${safeSubject}</p>
+        <p style="margin:0 0 8px;"><strong>Subject:</strong> ${safeSubject}</p>
+        <p style="margin:0 0 16px;"><strong>Budget:</strong> ${safeBudget}</p>
         <hr style="border:none;border-top:1px solid #e5e5e5;margin:16px 0;" />
         <div style="font-size:14px;line-height:1.7;color:#333;">${safeMessage}</div>
       </div>
     `;
 
-    const ownerRes = await fetch(`${GATEWAY_URL}/emails`, {
+    const ownerRes = await fetch(emailEndpoint, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "X-Connection-Api-Key": RESEND_API_KEY,
-      },
+      headers: emailHeaders,
       body: JSON.stringify({
         from: "Portfolio Contact <onboarding@resend.dev>",
         to: [OWNER_EMAIL],
@@ -100,13 +113,9 @@ serve(async (req) => {
       </div>
     `;
 
-    await fetch(`${GATEWAY_URL}/emails`, {
+    await fetch(emailEndpoint, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "X-Connection-Api-Key": RESEND_API_KEY,
-      },
+      headers: emailHeaders,
       body: JSON.stringify({
         from: "Sandeep Kumar <onboarding@resend.dev>",
         to: [email],

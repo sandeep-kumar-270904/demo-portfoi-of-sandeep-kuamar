@@ -63,8 +63,8 @@
     --ring: 161 100% 50%;
     --card-foreground: 240 100% 97%;
     --radius: 0.75rem;
-    --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
-    --motion-reveal: 860ms;
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-reveal: 600ms;
     --nav-shadow: 0 4px 18px hsl(var(--void) / 0.5);
     --nav-shadow-scrolled: 0 8px 32px hsl(var(--void) / 0.8), 0 0 0 1px hsl(var(--acid) / 0.08);
 
@@ -153,24 +153,20 @@
   .border-soft { border-color: hsl(var(--ink) / 0.06); }
   .border-soft-2 { border-color: hsl(var(--ink) / 0.10); }
 
-  /* Unified reveal: fade + translateY, brand easing, GPU-only.
-     .revl / .revr are kept as aliases so existing markup stays consistent
-     (no side-flying — reads busier than the intended premium feel). */
+  /* Unified reveal: fade + translateY(20px), cubic-bezier(0.22, 1, 0.36, 1), GPU-only. */
   .reveal, .revl, .revr {
     opacity: 0;
-    transform: translate3d(0, 32px, 0);
+    transform: translate3d(0, 20px, 0);
     transition:
       opacity var(--motion-reveal) var(--motion-ease),
       transform var(--motion-reveal) var(--motion-ease);
     transition-delay: var(--reveal-delay, 0ms);
   }
-  .revl { transform: translate3d(-16px, 18px, 0); }
-  .revr { transform: translate3d(16px, 18px, 0); }
   .reveal.is-visible,
   .revl.is-visible,
   .revr.is-visible {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -181,17 +177,62 @@
     }
   }
 
-  /* Hover float for cards — subtle lift + accent border shift */
+  /* Hover float for cards — subtle lift + hairline border brightening */
   .float-hover {
     transition:
-      transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      transform 200ms ease-out,
+      box-shadow 200ms ease-out,
+      border-color 200ms ease-out;
   }
-  .float-hover:hover { transform: translate3d(0, -4px, 0); }
-  @media (prefers-reduced-motion: reduce) {
-    .float-hover, .float-hover:hover { transform: none !important; transition: none !important; }
+  .float-hover:hover { transform: translate3d(0, -2px, 0); }
 
+  /* Tactile hairline borders & micro-interactions for cards and pill buttons */
+  .hairline-card {
+    border-width: 1px;
+    border-style: solid;
+    border-color: rgba(255, 255, 255, 0.08);
+    transition:
+      transform 200ms ease-out,
+      border-color 200ms ease-out,
+      box-shadow 200ms ease-out,
+      background-color 200ms ease-out;
+  }
+  .hairline-card:hover {
+    border-color: rgba(255, 255, 255, 0.22);
+    transform: translate3d(0, -2px, 0);
+  }
+  .hairline-card:active {
+    transform: scale(0.97);
+    transition-duration: 120ms;
+  }
+
+  .hairline-pill {
+    border-width: 1px;
+    border-style: solid;
+    border-color: rgba(255, 255, 255, 0.08);
+    transition:
+      transform 200ms ease-out,
+      border-color 200ms ease-out,
+      background-color 200ms ease-out,
+      color 200ms ease-out,
+      box-shadow 200ms ease-out;
+  }
+  .hairline-pill:hover {
+    border-color: rgba(255, 255, 255, 0.22);
+    transform: translate3d(0, -2px, 0);
+  }
+  .hairline-pill:active {
+    transform: scale(0.97);
+    transition-duration: 120ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .float-hover, .float-hover:hover,
+    .hairline-card, .hairline-card:hover, .hairline-card:active,
+    .hairline-pill, .hairline-pill:hover, .hairline-pill:active {
+      transform: none !important;
+      transition: none !important;
+    }
   }
 
   /* Animated gradient sweep on text */
@@ -243,10 +284,28 @@
     animation: caret-blink 0.9s step-end infinite;
   }
 
-  /* Subtle mesh shift used by hero */
+  /* Subtle mesh shift + GPU-only ambient hero glow */
   @keyframes mesh-shift {
     0%, 100% { background-position: 0% 0%; }
     50% { background-position: 100% 100%; }
+  }
+  @keyframes hero-glow-drift {
+    0% {
+      opacity: 0.72;
+      transform: translate3d(-3%, -2%, 0) scale(1);
+    }
+    50% {
+      opacity: 0.92;
+      transform: translate3d(2%, 3%, 0) scale(1.06);
+    }
+    100% {
+      opacity: 0.78;
+      transform: translate3d(4%, -2%, 0) scale(1.02);
+    }
+  }
+  .hero-ambient-glow {
+    animation: hero-glow-drift 14s ease-in-out infinite alternate;
+    will-change: transform, opacity;
   }
 
   /* Perspective tilt card + cursor-following highlight */
@@ -282,12 +341,12 @@
     filter: saturate(1.15);
   }
 
-  /* Press feedback for every control — tiny, instant, universal */
-  button:active, a[role="button"]:active, .press:active {
-    scale: 0.975;
-  }
+  /* Press feedback for every control — tiny, instant, universal (120ms) */
   button, a[role="button"], .press {
-    transition: scale 0.14s var(--motion-ease), background-color 0.22s ease-out, color 0.22s ease-out, border-color 0.22s ease-out;
+    transition: transform 120ms ease-out, scale 120ms ease-out, background-color 200ms ease-out, color 200ms ease-out, border-color 200ms ease-out;
+  }
+  button:active, a[role="button"]:active, .press:active {
+    transform: scale(0.97);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -365,7 +424,7 @@
 @media (prefers-reduced-motion: no-preference) {
   section h2.reveal, section .reveal > h2 {
     clip-path: inset(0 0 100% 0);
-    transition: clip-path 900ms var(--motion-ease, cubic-bezier(0.16,1,0.3,1)), opacity 780ms ease, transform 780ms var(--motion-ease, cubic-bezier(0.16,1,0.3,1));
+    transition: clip-path 600ms var(--motion-ease, cubic-bezier(0.22,1,0.36,1)), opacity 600ms var(--motion-ease, cubic-bezier(0.22,1,0.36,1)), transform 600ms var(--motion-ease, cubic-bezier(0.22,1,0.36,1));
   }
   section h2.reveal.is-visible, section .reveal.is-visible > h2 { clip-path: inset(0 0 -10% 0); }
 }

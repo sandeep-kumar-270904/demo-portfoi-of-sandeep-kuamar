@@ -9,7 +9,7 @@ function Card({ t, idx }: { t: DbTestimonial; idx: number }) {
   const bg = ACCENT_BG[idx % ACCENT_BG.length];
   const meta = [t.role, t.company].filter(Boolean).join(" · ");
   return (
-    <div className="group flex h-full w-[420px] shrink-0 flex-col rounded-2xl border border-soft-2 bg-card p-7 transition-all duration-300 hover:-translate-y-1 hover:border-acid/30">
+    <div className="hairline-card group flex h-full w-[420px] shrink-0 flex-col rounded-2xl bg-card p-7">
       <div className="font-syne text-[52px] font-extrabold leading-none text-grad-acid">"</div>
       <p className="mt-2 italic text-[15px] leading-[1.75] text-ink-2 line-clamp-6">{t.quote}</p>
       <div className="mt-7 flex items-center gap-3">

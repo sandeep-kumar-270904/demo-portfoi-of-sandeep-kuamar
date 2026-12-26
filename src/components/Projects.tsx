@@ -1,13 +1,16 @@
-import { useMemo, useState } from "react";
+import { Suspense, lazy, useMemo, useState } from "react";
 import TiltCard from "@/components/TiltCard";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useProjects } from "@/hooks/useSupabase";
 import { useSiteCopy } from "@/hooks/useSiteCopy";
 import type { DbProject } from "@/data/projectsFallback";
-import { getProjectVisual } from "@/data/projectVisuals";
+import { getProjectVisual, is3DWorldProject } from "@/data/projectVisuals";
 import type { Project, ProjectCategory } from "@/data/projects";
 import { useScrollParallax } from "@/hooks/useScrollParallax";
+import { SPRING_UI, ease } from "@/lib/motion";
+
+const ProjectWorld3D = lazy(() => import("@/components/ProjectWorld3D"));
 
 // Media layer with scroll-linked parallax; scaled up so the drift never shows edges.
 function ParallaxMedia({ children }: { children: React.ReactNode }) {
@@ -28,6 +31,10 @@ function toProject(p: DbProject, idx: number): Project {
   const slug = (p.tags?.[0] ?? p.title.toLowerCase().replace(/\s+/g, "-")) as string;
   const visual = p.image_url ? (
     <img src={p.image_url} alt={p.title} className="h-full w-full object-cover" />
+  ) : is3DWorldProject(slug) ? (
+    <Suspense fallback={getProjectVisual(slug)}>
+      <ProjectWorld3D slug={slug} />
+    </Suspense>
   ) : (
     getProjectVisual(slug)
   );
@@ -53,106 +60,170 @@ function toProject(p: DbProject, idx: number): Project {
   };
 }
 
-function FeaturedCard({ p }: { p: Project }) {
+function cardMotionProps(idx: number, reduce: boolean | null, immediate = false) {
+  if (reduce) return {};
+  if (immediate) {
+    return {
+      initial: { opacity: 0, y: 16 },
+      animate: { opacity: 1, y: 0 },
+      transition: { duration: 0.45, ease: ease.out, delay: idx * 0.06 },
+    };
+  }
+  return {
+    initial: { opacity: 0, y: 20 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.15 },
+    transition: { duration: 0.6, ease: ease.out, delay: idx * 0.07 },
+  };
+}
+
+function clipMotionProps(idx: number, reduce: boolean | null, immediate = false) {
+  if (reduce) return {};
+  if (immediate) {
+    return {
+      initial: { clipPath: "inset(0% 0% 100% 0%)", scale: 1.03 },
+      animate: { clipPath: "inset(0% 0% 0% 0%)", scale: 1 },
+      transition: { duration: 0.55, ease: ease.out, delay: idx * 0.06 + 0.04 },
+    };
+  }
+  return {
+    initial: { clipPath: "inset(0% 0% 100% 0%)", scale: 1.04 },
+    whileInView: { clipPath: "inset(0% 0% 0% 0%)", scale: 1 },
+    viewport: { once: true, amount: 0.15 },
+    transition: { duration: 0.72, ease: ease.out, delay: idx * 0.07 + 0.06 },
+  };
+}
+
+function FeaturedCard({ p, reduce, immediate }: { p: Project; reduce: boolean | null; immediate: boolean }) {
   return (
-    <TiltCard className="reveal rounded-2xl" max={4}>
-    <Link
-      to={`/projects/${p.slug}`}
-      data-cursor="project"
-      className="group relative block w-full overflow-hidden rounded-2xl border border-soft-2 bg-card text-left transition-all duration-500 hover:border-acid/40 hover:shadow-[0_30px_80px_-20px_rgba(0,255,179,0.25)]"
-    >
-      <div className="grid grid-cols-1 lg:grid-cols-2">
-        <motion.div layoutId={`project-media-${p.slug}`} className="media-zoom relative aspect-[5/4] overflow-hidden lg:aspect-auto" transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
-          <ParallaxMedia>{p.visual}</ParallaxMedia>
-          <div className="absolute inset-0 bg-gradient-to-t from-void/90 via-void/20 to-transparent" />
-          <span className="absolute left-6 top-6 font-mono text-[11px] uppercase tracking-widest text-acid">
-            {p.number}
-          </span>
-          <span className="absolute bottom-6 left-6 font-syne text-[30px] font-extrabold leading-none text-ink lg:text-[34px]">
-            {p.name}
-          </span>
-        </motion.div>
-        <div className="flex flex-col justify-center p-8 lg:p-12">
-          <div className="flex items-center gap-3">
-            <span className="h-px w-6 bg-acid" />
-            <span className="font-mono text-[10px] uppercase tracking-widest text-acid">{p.category}</span>
-          </div>
-          <h3 className="mt-4 font-syne text-[26px] font-bold text-ink">{p.title}</h3>
-          <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{p.description}</p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {p.pills.map((pl) => (
-              <span
-                key={pl}
-                className="rounded-md border border-soft-2 bg-raised px-2.5 py-1 font-mono text-[11px] text-ink-2 transition-colors group-hover:border-acid/40 group-hover:text-acid"
+    <motion.div {...cardMotionProps(0, reduce, immediate)} className="will-change-transform">
+      <TiltCard className="rounded-2xl" max={4}>
+        <Link
+          to={`/projects/${p.slug}`}
+          data-cursor="project"
+          className="hairline-card group relative block w-full overflow-hidden rounded-2xl bg-card text-left hover:shadow-[0_30px_80px_-20px_rgba(0,255,179,0.22)]"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-2">
+            <motion.div
+              layoutId={reduce ? undefined : `project-media-${p.slug}`}
+              className="media-zoom relative aspect-[5/4] overflow-hidden lg:aspect-auto"
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <motion.div
+                {...clipMotionProps(0, reduce, immediate)}
+                className="relative h-full w-full will-change-transform"
               >
-                {pl}
-              </span>
-            ))}
-          </div>
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-soft-2 pt-6">
-            <div className="flex gap-6">
-              {p.metrics.slice(0, 2).map((m) => (
-                <div key={m.label}>
-                  <div className="font-syne text-[20px] font-extrabold text-grad-acid">{m.value}</div>
-                  <div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
-                    {m.label}
-                  </div>
+                <ParallaxMedia>{p.visual}</ParallaxMedia>
+                <div className="absolute inset-0 bg-gradient-to-t from-void/90 via-void/20 to-transparent transition-opacity duration-300 group-hover:opacity-85" />
+                <span className="absolute left-6 top-6 font-mono text-[11px] uppercase tracking-widest text-acid">
+                  {p.number}
+                </span>
+                <span className="absolute bottom-6 left-6 font-syne text-[30px] font-extrabold leading-none text-ink transition-transform duration-300 ease-out group-hover:translate-x-1 lg:text-[34px]">
+                  {p.name}
+                </span>
+              </motion.div>
+            </motion.div>
+            <div className="flex flex-col justify-center p-8 lg:p-12">
+              <div className="flex items-center gap-3">
+                <span className="h-px w-6 bg-acid transition-all duration-300 group-hover:w-9" />
+                <span className="font-mono text-[10px] uppercase tracking-widest text-acid">{p.category}</span>
+              </div>
+              <h3 className="mt-4 font-syne text-[26px] font-bold text-ink transition-colors duration-200 group-hover:text-acid">
+                {p.title}
+              </h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{p.description}</p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {p.pills.map((pl) => (
+                  <span
+                    key={pl}
+                    className="rounded-md border border-soft-2 bg-raised px-2.5 py-1 font-mono text-[11px] text-ink-2 transition-colors group-hover:border-acid/40 group-hover:text-acid"
+                  >
+                    {pl}
+                  </span>
+                ))}
+              </div>
+              <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-soft-2 pt-6">
+                <div className="flex gap-6">
+                  {p.metrics.slice(0, 2).map((m) => (
+                    <div key={m.label}>
+                      <div className="font-syne text-[20px] font-extrabold text-grad-acid">{m.value}</div>
+                      <div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+                        {m.label}
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-            <div className="flex gap-4 font-mono text-[11px] uppercase tracking-wider text-ink-2">
-              <span className="hover:text-acid">Live →</span>
-              <span className="hover:text-acid">GitHub ↗</span>
+                <div className="flex gap-4 font-mono text-[11px] uppercase tracking-wider text-ink-2">
+                  <span className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-acid">
+                    Case Study →
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-    </Link>
-    </TiltCard>
+        </Link>
+      </TiltCard>
+    </motion.div>
   );
 }
 
-function GridCard({ p, idx }: { p: Project; idx: number }) {
+function GridCard({ p, idx, reduce, immediate }: { p: Project; idx: number; reduce: boolean | null; immediate: boolean }) {
+  const choreoIdx = idx + 1;
   return (
-    <TiltCard className="reveal rounded-2xl" max={7}>
-    <Link
-      to={`/projects/${p.slug}`}
-      data-cursor="project"
-      className="group relative block overflow-hidden rounded-2xl border border-soft-2 bg-card text-left transition-all duration-500 hover:border-acid/40 hover:shadow-[0_25px_60px_-20px_rgba(0,255,179,0.2)]"
-      style={{ transitionDelay: `${idx * 60}ms` }}
-    >
-        <motion.div layoutId={`project-media-${p.slug}`} className="media-zoom relative aspect-[4/3] overflow-hidden" transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
-        <ParallaxMedia>{p.visual}</ParallaxMedia>
-        <div className="absolute inset-0 bg-gradient-to-t from-void/80 to-transparent" />
-        <span className="absolute left-5 top-5 font-mono text-[10px] uppercase tracking-widest text-acid">
-          {p.number}
-        </span>
-        <span className="absolute bottom-5 left-5 font-syne text-[24px] font-extrabold leading-none text-ink">
-          {p.name}
-        </span>
-       </motion.div>
-       <div className="p-6">
-        <p className="text-[14px] leading-relaxed text-ink-2 min-h-[60px]">{p.description}</p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          {p.pills.map((pl) => (
-            <span
-              key={pl}
-              className="rounded-md border border-soft-2 bg-raised px-2 py-1 font-mono text-[10px] text-ink-2 transition-colors group-hover:border-acid/40 group-hover:text-acid"
+    <motion.div {...cardMotionProps(choreoIdx, reduce, immediate)} className="will-change-transform">
+      <TiltCard className="rounded-2xl" max={7}>
+        <Link
+          to={`/projects/${p.slug}`}
+          data-cursor="project"
+          className="hairline-card group relative block overflow-hidden rounded-2xl bg-card text-left hover:shadow-[0_25px_60px_-20px_rgba(0,255,179,0.18)]"
+        >
+          <motion.div
+            layoutId={reduce ? undefined : `project-media-${p.slug}`}
+            className="media-zoom relative aspect-[4/3] overflow-hidden"
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <motion.div
+              {...clipMotionProps(choreoIdx, reduce, immediate)}
+              className="relative h-full w-full will-change-transform"
             >
-              {pl}
-            </span>
-          ))}
-         </div>
-       </div>
-    </Link>
-    </TiltCard>
+              <ParallaxMedia>{p.visual}</ParallaxMedia>
+              <div className="absolute inset-0 bg-gradient-to-t from-void/85 via-void/25 to-transparent transition-opacity duration-300 group-hover:opacity-80" />
+              <span className="absolute left-5 top-5 font-mono text-[10px] uppercase tracking-widest text-acid">
+                {p.number}
+              </span>
+              <span className="absolute right-5 top-5 translate-y-1 rounded-full border border-acid/30 bg-void/75 px-2.5 py-1 font-mono text-[9px] uppercase tracking-widest text-acid opacity-0 backdrop-blur transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
+                View ↗
+              </span>
+              <span className="absolute bottom-5 left-5 font-syne text-[24px] font-extrabold leading-none text-ink transition-transform duration-300 ease-out group-hover:translate-x-1">
+                {p.name}
+              </span>
+            </motion.div>
+          </motion.div>
+          <div className="p-6">
+            <p className="min-h-[60px] text-[14px] leading-relaxed text-ink-2">{p.description}</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {p.pills.map((pl) => (
+                <span
+                  key={pl}
+                  className="rounded-md border border-soft-2 bg-raised px-2 py-1 font-mono text-[10px] text-ink-2 transition-colors group-hover:border-acid/40 group-hover:text-acid"
+                >
+                  {pl}
+                </span>
+              ))}
+            </div>
+          </div>
+        </Link>
+      </TiltCard>
+    </motion.div>
   );
 }
 
 export default function Projects() {
   const [filter, setFilter] = useState<string>("All");
+  const [hasFiltered, setHasFiltered] = useState(false);
   const { data: dbRows = [] } = useProjects();
   const { t } = useSiteCopy();
+  const reduce = useReducedMotion();
 
   const projects = useMemo(() => dbRows.map((r, i) => toProject(r, i)), [dbRows]);
 
@@ -177,7 +248,7 @@ export default function Projects() {
           <span className="text-grad-fire">{t("projects_title_b")}</span>
         </h2>
 
-        {/* Filter tabs */}
+        {/* Filter tabs with spring physics */}
         <div className="reveal mt-10 flex flex-wrap gap-2">
           {CATEGORIES.map((c) => {
             const isActive = c === filter;
@@ -185,15 +256,25 @@ export default function Projects() {
             return (
               <button
                 key={c}
-                onClick={() => setFilter(c)}
-                className={`group inline-flex items-center gap-2 rounded-full border px-4 py-2 font-mono text-[11px] uppercase tracking-wider transition-all ${
+                onClick={() => {
+                  setHasFiltered(true);
+                  setFilter(c);
+                }}
+                className={`hairline-pill group relative inline-flex items-center gap-2 rounded-full bg-surface/60 px-4 py-2 font-mono text-[11px] uppercase tracking-wider ${
                   isActive
-                    ? "border-acid bg-acid/10 text-acid"
-                    : "border-soft-2 bg-surface/60 text-ink-2 hover:border-acid/40 hover:text-acid"
+                    ? "text-acid"
+                    : "text-ink-2 hover:text-acid"
                 }`}
               >
-                {c}
-                <span className={`rounded-md bg-void/60 px-1.5 py-0.5 text-[9px] ${isActive ? "text-acid" : "text-muted-foreground"}`}>
+                {isActive && (
+                  <motion.span
+                    layoutId={reduce ? undefined : "projects-filter-pill"}
+                    transition={SPRING_UI}
+                    className="pointer-events-none absolute inset-0 rounded-full border border-acid/60 bg-acid/10"
+                  />
+                )}
+                <span className="relative z-10">{c}</span>
+                <span className={`relative z-10 rounded-md bg-void/60 px-1.5 py-0.5 text-[9px] ${isActive ? "text-acid" : "text-muted-foreground"}`}>
                   {count}
                 </span>
               </button>
@@ -201,26 +282,36 @@ export default function Projects() {
           })}
         </div>
 
-        {filtered.length === 0 ? (
-          <div className="mt-14 rounded-2xl border border-dashed border-soft-2 bg-card p-16 text-center">
-            <p className="font-mono text-[12px] uppercase tracking-widest text-muted-foreground">
-              {t("projects_empty")}
-            </p>
-          </div>
-        ) : (
-          <>
-            <div className="mt-14">
-              <FeaturedCard key={featured.slug} p={featured} />
-            </div>
-            {rest.length > 0 && (
-              <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {rest.map((p, i) => (
-                  <GridCard key={p.slug} p={p} idx={i} />
-                ))}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={filter}
+            initial={reduce ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? undefined : { opacity: 0, y: -8 }}
+            transition={reduce ? { duration: 0 } : { duration: 0.25, ease: ease.out }}
+          >
+            {filtered.length === 0 ? (
+              <div className="mt-14 rounded-2xl border border-dashed border-soft-2 bg-card p-16 text-center">
+                <p className="font-mono text-[12px] uppercase tracking-widest text-muted-foreground">
+                  {t("projects_empty")}
+                </p>
               </div>
+            ) : (
+              <>
+                <div className="mt-14">
+                  <FeaturedCard key={featured.slug} p={featured} reduce={reduce} immediate={hasFiltered} />
+                </div>
+                {rest.length > 0 && (
+                  <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {rest.map((p, i) => (
+                      <GridCard key={p.slug} p={p} idx={i} reduce={reduce} immediate={hasFiltered} />
+                    ))}
+                  </div>
+                )}
+              </>
             )}
-          </>
-        )}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );

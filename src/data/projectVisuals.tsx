@@ -116,6 +116,11 @@ export const PROJECT_VISUALS: Record<string, ReactNode> = {
   cloudlink: cloudlinkVisual,
 };
 
+export function is3DWorldProject(slugOrTag: string | undefined | null): boolean {
+  if (!slugOrTag) return false;
+  return slugOrTag.toLowerCase() === "buildflow";
+}
+
 export function getProjectVisual(slugOrTag: string | undefined | null): ReactNode {
   if (!slugOrTag) return genericVisual;
   return PROJECT_VISUALS[slugOrTag.toLowerCase()] ?? genericVisual;

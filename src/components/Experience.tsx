@@ -4,6 +4,7 @@ import { useSiteCopy } from "@/hooks/useSiteCopy";
 import BrandLogo from "@/components/BrandLogo";
 import type { DbExperience } from "@/data/experienceFallback";
 import { motion, useReducedMotion } from "framer-motion";
+import { SPRING_UI, ease } from "@/lib/motion";
 
 const colorMap: Record<string, { dot: string; text: string; pill: string; bg: string }> = {
   acid: { dot: "bg-acid", text: "text-acid", pill: "border-acid/30 text-acid bg-acid/10", bg: "shadow-[0_0_20px_hsl(var(--acid)/0.6)]" },
@@ -76,18 +77,25 @@ export default function Experience() {
           <span className="text-grad-acid">{t("experience_title_c")}</span>
         </h2>
 
-        <div className="reveal mt-10 inline-flex rounded-full border border-soft-2 bg-card p-1">
+        <div className="reveal mt-10 inline-flex rounded-full border border-[rgba(255,255,255,0.08)] bg-card p-1">
           {FILTERS.map((f) => {
             const isActive = filter === f.key;
             return (
               <button
                 key={f.key}
                 onClick={() => setFilter(f.key)}
-                className={`rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-wider transition-all ${
-                  isActive ? "bg-acid text-void" : "text-ink-2 hover:text-ink"
+                className={`relative rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-wider transition-colors duration-200 ${
+                  isActive ? "text-void" : "text-ink-2 hover:text-ink"
                 }`}
               >
-                {f.label}
+                {isActive && (
+                  <motion.span
+                    layoutId={reduce ? undefined : "experience-filter-pill"}
+                    transition={SPRING_UI}
+                    className="pointer-events-none absolute inset-0 rounded-full bg-acid"
+                  />
+                )}
+                <span className="relative z-10">{f.label}</span>
               </button>
             );
           })}
@@ -124,10 +132,10 @@ export default function Experience() {
                <motion.div
                  key={`${filter}-${it.id}-${i}`}
                  className="grid grid-cols-[110px_28px_1fr] gap-4 md:grid-cols-[200px_40px_1fr] md:gap-8"
-                 initial={reduce ? false : { opacity: 0, y: 18 }}
+                 initial={reduce ? false : { opacity: 0, y: 20 }}
                  whileInView={{ opacity: 1, y: 0 }}
-                 viewport={{ root: scrollRef, once: true, amount: 0.12 }}
-                 transition={{ duration: reduce ? 0 : 0.6, delay: reduce ? 0 : Math.min(i, 4) * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                 viewport={{ root: scrollRef, once: true, amount: 0.15 }}
+                 transition={{ duration: reduce ? 0 : 0.6, delay: reduce ? 0 : i * 0.07, ease: ease.out }}
                >
                 <div className="pt-2">
                   <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
@@ -142,7 +150,7 @@ export default function Experience() {
                 <div className="relative flex justify-center">
                   <div className={`relative z-10 mt-3 h-3 w-3 rounded-full ${c.dot} ${c.bg}`} />
                 </div>
-                <div className="group rounded-xl border border-soft-2 bg-card p-6 lg:p-7 transition-all hover:border-acid/30 hover:-translate-y-0.5">
+                <div className="hairline-card group rounded-xl bg-card p-6 lg:p-7">
                   <div className="flex items-start gap-4">
                     <BrandLogo src={it.company_logo_url} name={it.company} />
                     <div className="min-w-0">

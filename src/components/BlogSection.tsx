@@ -36,7 +36,7 @@ export default function BlogSection() {
               href={p.external_url ?? "#"}
               target="_blank"
               rel="noreferrer"
-              className="reveal group flex flex-col rounded-2xl border border-soft-2 bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-acid/40 hover:shadow-[0_25px_60px_-20px_rgba(0,255,179,0.18)]"
+              className="reveal hairline-card group flex flex-col rounded-2xl bg-card p-6 hover:shadow-[0_25px_60px_-20px_rgba(0,255,179,0.18)]"
             >
               {p.tags?.[0] && (
                 <span className="self-start rounded-md border border-acid/30 bg-acid/10 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-acid">

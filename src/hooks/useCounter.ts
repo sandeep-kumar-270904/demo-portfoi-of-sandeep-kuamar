@@ -1,12 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 
-export function useCounter(target: number, duration = 1400, start = false) {
-  const [value, setValue] = useState(0);
-  const startedRef = useRef(false);
+export function useCounter(target: number, duration = 1200, start = false) {
+  const [value, setValue] = useState(() => {
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return target;
+    }
+    return 0;
+  });
+  const completedTargetRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!start || startedRef.current) return;
-    startedRef.current = true;
+    const reduced =
+      typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      setValue(target);
+      return;
+    }
+    if (!start) return;
+    if (completedTargetRef.current === target) return;
+    if (target === 0) {
+      setValue(0);
+      return;
+    }
+
+    completedTargetRef.current = target;
     const t0 = performance.now();
     let raf = 0;
     const tick = (t: number) => {
@@ -22,7 +39,7 @@ export function useCounter(target: number, duration = 1400, start = false) {
   return value;
 }
 
-export function useInView<T extends HTMLElement = HTMLElement>(threshold = 0.3) {
+export function useInView<T extends HTMLElement = HTMLElement>(threshold = 0.15) {
   const ref = useRef<T>(null);
   const [inView, setInView] = useState(false);
   useEffect(() => {

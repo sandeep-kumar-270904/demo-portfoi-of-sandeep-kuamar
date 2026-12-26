@@ -3,9 +3,9 @@ import { useCounter, useInView } from "@/hooks/useCounter";
 import { useGitHubStats } from "@/hooks/useGitHubStats";
 
 function StatCard({ value, suffix, label, hint, gradient, start }: { value: number; suffix: string; label: string; hint?: string; gradient: string; start: boolean }) {
-  const v = useCounter(value, 1500, start);
+  const v = useCounter(value, 1200, start);
   return (
-    <div className="rounded-2xl border border-soft-2 bg-card p-6 transition-colors hover:border-acid/30">
+    <div className="hairline-card rounded-2xl bg-card p-6">
       <div className={`font-syne text-[40px] font-extrabold leading-none ${gradient}`}>
         {v}
         {suffix}
@@ -39,7 +39,7 @@ function timeAgo(iso: string) {
 }
 
 export default function GitHub() {
-  const { ref, inView } = useInView<HTMLDivElement>(0.2);
+  const { ref, inView } = useInView<HTMLDivElement>(0.15);
   const { data, loading } = useGitHubStats();
 
   const days = data?.days ?? [];
@@ -228,7 +228,7 @@ export default function GitHub() {
                   href={r.html_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="reveal float-hover flex flex-col rounded-2xl border border-soft-2 bg-card p-5 transition-colors hover:border-acid/30"
+                  className="reveal hairline-card flex flex-col rounded-2xl bg-card p-5"
                 >
                   <div className="truncate font-syne text-base font-bold text-ink">{r.name}</div>
                   <div className="mt-1.5 line-clamp-2 min-h-[2.5rem] text-sm text-ink-2">{r.description || "No description yet."}</div>

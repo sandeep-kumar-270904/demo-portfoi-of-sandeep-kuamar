@@ -104,7 +104,7 @@ function TypeReveal({
 }
 
 function Stat({ value, suffix = "", label, start }: { value: number; suffix?: string; label: string; start: boolean }) {
-  const v = useCounter(value, 1400, start);
+  const v = useCounter(value, 1200, start);
   return (
     <div className="flex flex-col">
       <span className="font-syne text-[34px] font-extrabold leading-none text-grad-acid">
@@ -118,7 +118,7 @@ function Stat({ value, suffix = "", label, start }: { value: number; suffix?: st
 }
 
 export default function Hero() {
-  const { ref, inView } = useInView<HTMLDivElement>(0.2);
+  const { ref, inView } = useInView<HTMLDivElement>(0.15);
   const sectionRef = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -151,18 +151,20 @@ export default function Hero() {
 
   return (
     <section ref={sectionRef} id="top" className="relative min-h-screen overflow-hidden bg-void">
-      {/* Animated mesh gradient */}
+      {/* Subtle slow-drifting GPU-only ambient gradient glow (14s infinite alternate) */}
       <motion.div
-        className="pointer-events-none absolute inset-0 opacity-[0.06]"
-        style={{
-          x: meshX,
-          y: bgY,
-          backgroundImage:
-            "radial-gradient(circle at 20% 30%, #00ffb3 0%, transparent 40%), radial-gradient(circle at 80% 70%, #7c6fff 0%, transparent 45%), radial-gradient(circle at 50% 50%, #00b8ff 0%, transparent 50%)",
-          backgroundSize: "200% 200%",
-          animation: "mesh-shift 8s ease-in-out infinite",
-        }}
-      />
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+        style={{ x: meshX, y: bgY }}
+      >
+        <div
+          className={`absolute -inset-[15%] ${reduce ? "" : "hero-ambient-glow"}`}
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 22% 28%, rgba(0, 255, 179, 0.08) 0%, transparent 42%), radial-gradient(circle at 78% 68%, rgba(124, 111, 255, 0.08) 0%, transparent 45%), radial-gradient(circle at 52% 48%, rgba(0, 184, 255, 0.05) 0%, transparent 50%)",
+          }}
+        />
+      </motion.div>
       {/* Dot grid */}
       <motion.div
         className="pointer-events-none absolute inset-0 opacity-[0.5]"
@@ -181,9 +183,9 @@ export default function Hero() {
 
       <motion.div
         style={{ opacity: contentOpacity }}
-        className="relative mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-16 px-6 py-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:py-28">
+        className="relative mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-14 px-6 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:py-20">
         {/* Left */}
-        <motion.div ref={ref} style={{ y: headY, x: headX }}>
+        <motion.div ref={ref} className="min-w-0" style={{ y: headY, x: headX }}>
           <div className="inline-flex items-center gap-2.5 rounded-full border border-acid/25 bg-acid/10 px-3.5 py-1.5">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-sonar rounded-full bg-acid" />
@@ -195,11 +197,11 @@ export default function Hero() {
           </div>
 
           <h1
-            className="mt-7 font-syne font-extrabold uppercase"
+            className="mt-6 font-syne font-extrabold uppercase"
             style={{
-              fontSize: "clamp(29px, 8vw, 114px)",
+              fontSize: "clamp(29px, 5.6vw, 88px)",
               letterSpacing: "0",
-              lineHeight: 0.9,
+              lineHeight: 0.92,
             }}
           >
             <span className="block overflow-hidden">
@@ -221,7 +223,7 @@ export default function Hero() {
             <MagneticButton>
               <a
                 href="#projects"
-                className="inline-flex items-center rounded-lg bg-acid px-6 py-3.5 font-syne text-[14px] font-bold text-void transition-all hover:-translate-y-0.5 hover:glow-acid"
+                className="press inline-flex items-center rounded-lg bg-acid px-6 py-3.5 font-syne text-[14px] font-bold text-void transition-all duration-200 ease-out hover:-translate-y-0.5 hover:glow-acid"
               >
                 {t("hero_cta_primary")}
               </a>
@@ -229,13 +231,13 @@ export default function Hero() {
             <a
               href={resumeUrl}
               download
-              className="inline-flex items-center gap-2 rounded-lg border border-soft-2 bg-surface/60 px-6 py-3.5 font-syne text-[14px] font-bold text-ink transition-all hover:border-acid/50 hover:bg-acid/10"
+              className="hairline-pill inline-flex items-center gap-2 rounded-lg bg-surface/60 px-6 py-3.5 font-syne text-[14px] font-bold text-ink hover:bg-acid/10"
             >
               <Download size={15} /> {t("hero_cta_secondary")}
             </a>
             <a
               href="#contact"
-              className="inline-flex items-center rounded-lg border border-soft-2 bg-surface/60 px-6 py-3.5 font-syne text-[14px] font-bold text-ink transition-all hover:border-acid/50 hover:bg-acid/10"
+              className="hairline-pill inline-flex items-center rounded-lg bg-surface/60 px-6 py-3.5 font-syne text-[14px] font-bold text-ink hover:bg-acid/10"
             >
               {t("hero_cta_tertiary")}
             </a>
@@ -250,7 +252,7 @@ export default function Hero() {
 
         {/* Right */}
         <motion.div
-          className="lg:pl-6 will-change-transform"
+          className="min-w-0 lg:pl-6 will-change-transform"
           style={{ y: termY, x: termX, scale: termScale, translateZ: 0 }}
         >
           <motion.div style={{ y: termTiltY }}>
