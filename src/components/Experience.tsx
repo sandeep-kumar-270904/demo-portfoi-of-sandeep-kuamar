@@ -4,6 +4,7 @@ import { useSiteCopy } from "@/hooks/useSiteCopy";
 import BrandLogo from "@/components/BrandLogo";
 import type { DbExperience } from "@/data/experienceFallback";
 import { motion, useReducedMotion } from "framer-motion";
+import { ParallaxLayer } from "@/components/MotionPrimitives";
 import { SPRING_UI, ease } from "@/lib/motion";
 
 const colorMap: Record<string, { dot: string; text: string; pill: string; bg: string }> = {
@@ -64,18 +65,20 @@ export default function Experience() {
   return (
     <section id="experience" className="relative bg-void px-6 py-14 lg:py-24">
       <div className="mx-auto max-w-[1320px]">
-        <div className="reveal flex items-center gap-3">
-          <span className="h-px w-8 bg-acid" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">{t("experience_eyebrow")}</span>
-        </div>
-        <h2
-          className="reveal mt-6 font-syne font-extrabold leading-[1.05]"
-          style={{ fontSize: "clamp(36px, 5.5vw, 70px)", letterSpacing: "-0.04em" }}
-        >
-          <span className="text-ink">{t("experience_title_a")}</span>
-          <span className="text-stroke">{t("experience_title_b")}</span>{" "}
-          <span className="text-grad-acid">{t("experience_title_c")}</span>
-        </h2>
+        <ParallaxLayer offset={-20}>
+          <div className="reveal flex items-center gap-3">
+            <span className="h-px w-8 bg-acid" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">{t("experience_eyebrow")}</span>
+          </div>
+          <h2
+            className="reveal mt-6 font-syne font-extrabold leading-[1.05]"
+            style={{ fontSize: "clamp(36px, 5.5vw, 70px)", letterSpacing: "-0.04em" }}
+          >
+            <span className="text-ink">{t("experience_title_a")}</span>
+            <span className="text-stroke">{t("experience_title_b")}</span>{" "}
+            <span className="text-grad-acid">{t("experience_title_c")}</span>
+          </h2>
+        </ParallaxLayer>
 
         <div className="reveal mt-10 inline-flex rounded-full border border-[rgba(255,255,255,0.08)] bg-card p-1">
           {FILTERS.map((f) => {
@@ -102,6 +105,7 @@ export default function Experience() {
         </div>
 
         {/* Scrollable timeline block — page length stays fixed regardless of milestone count */}
+        <ParallaxLayer offset={24}>
         <div className="relative mt-10 rounded-2xl border border-soft-2 bg-card/30 p-4 md:p-6">
           <div className="pointer-events-none absolute right-4 top-4 z-10 rounded-full border border-soft-2 bg-void/80 px-2.5 py-1 font-mono text-[9px] uppercase tracking-widest text-muted-foreground backdrop-blur">
             {items.length} {items.length === 1 ? "entry" : "entries"} · scroll ↓
@@ -174,6 +178,7 @@ export default function Experience() {
           })}
           </div>
         </div>
+        </ParallaxLayer>
       </div>
     </section>
   );

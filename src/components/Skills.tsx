@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useSkills } from "@/hooks/useSupabase";
 import { useSiteCopy } from "@/hooks/useSiteCopy";
 import type { DbSkill } from "@/data/skillsFallback";
+import { ParallaxLayer } from "@/components/MotionPrimitives";
 import { SPRING_UI, ease } from "@/lib/motion";
 
 type Tab = { key: string; label: string; icon: string };
@@ -91,20 +92,23 @@ export default function Skills() {
   return (
     <section id="skills" className="relative bg-base px-6 py-14 lg:py-24">
       <div className="mx-auto max-w-[1320px]">
-        <div className="reveal flex items-center gap-3">
-          <span className="h-px w-8 bg-acid" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">{copy("skills_eyebrow")}</span>
-        </div>
-        <h2
-          className="reveal mt-6 font-syne font-extrabold leading-[1.05]"
-          style={{ fontSize: "clamp(36px, 5.5vw, 70px)", letterSpacing: "-0.04em" }}
-        >
-          <span className="text-ink">{copy("skills_title_a")}</span>
-          <span className="text-grad-acid">{copy("skills_title_b")}</span>
-        </h2>
+        <ParallaxLayer offset={-20}>
+          <div className="reveal flex items-center gap-3">
+            <span className="h-px w-8 bg-acid" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">{copy("skills_eyebrow")}</span>
+          </div>
+          <h2
+            className="reveal mt-6 font-syne font-extrabold leading-[1.05]"
+            style={{ fontSize: "clamp(36px, 5.5vw, 70px)", letterSpacing: "-0.04em" }}
+          >
+            <span className="text-ink">{copy("skills_title_a")}</span>
+            <span className="text-grad-acid">{copy("skills_title_b")}</span>
+          </h2>
+        </ParallaxLayer>
 
         <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-[280px_1fr]">
-          <ul className="reveal flex flex-wrap gap-2 lg:flex-col lg:gap-1 lg:sticky lg:top-24 self-start">
+          <ParallaxLayer offset={-18} className="lg:sticky lg:top-24 self-start">
+          <ul className="reveal flex flex-wrap gap-2 lg:flex-col lg:gap-1">
             {tabs.map((t, i) => {
               const a = i === safeIdx;
               return (
@@ -136,7 +140,9 @@ export default function Skills() {
               );
             })}
           </ul>
+          </ParallaxLayer>
 
+          <ParallaxLayer offset={24}>
           <div className="reveal">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -158,6 +164,7 @@ export default function Skills() {
               </motion.div>
             </AnimatePresence>
           </div>
+          </ParallaxLayer>
         </div>
       </div>
     </section>

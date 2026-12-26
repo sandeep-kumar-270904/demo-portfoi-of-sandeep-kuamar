@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useCounter, useInView } from "@/hooks/useCounter";
 import { useGitHubStats } from "@/hooks/useGitHubStats";
+import { ParallaxLayer } from "@/components/MotionPrimitives";
 
 function StatCard({ value, suffix, label, hint, gradient, start }: { value: number; suffix: string; label: string; hint?: string; gradient: string; start: boolean }) {
   const v = useCounter(value, 1200, start);
@@ -59,32 +60,35 @@ export default function GitHub() {
   const repos = (data?.recentRepos?.length ? data.recentRepos : data?.pinnedRepos ?? []).slice(0, 6);
 
   return (
-    <section id="github" className="relative bg-void px-6 py-14 lg:py-24">
+    <section id="github" className="relative overflow-hidden bg-void px-6 py-14 lg:py-24">
       <div className="mx-auto max-w-[1320px]" ref={ref}>
-        <div className="reveal flex items-center gap-3">
-          <span className="h-px w-8 bg-acid" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">06 — Open Source</span>
-          {loading && !data && (
-            <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-              · syncing live data
-            </span>
-          )}
-          {data?.stale && (
-            <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-              · cached
-            </span>
-          )}
-        </div>
-        <h2
-          className="reveal mt-6 font-syne font-extrabold leading-[1.05]"
-          style={{ fontSize: "clamp(36px, 5.5vw, 70px)", letterSpacing: "-0.04em" }}
-        >
-          <span className="text-ink">Code </span>
-          <span className="text-grad-acid">Activity</span>
-        </h2>
+        <ParallaxLayer offset={-20}>
+          <div className="reveal flex items-center gap-3">
+            <span className="h-px w-8 bg-acid" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">06 — Open Source</span>
+            {loading && !data && (
+              <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                · syncing live data
+              </span>
+            )}
+            {data?.stale && (
+              <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                · cached
+              </span>
+            )}
+          </div>
+          <h2
+            className="reveal mt-6 font-syne font-extrabold leading-[1.05]"
+            style={{ fontSize: "clamp(36px, 5.5vw, 70px)", letterSpacing: "-0.04em" }}
+          >
+            <span className="text-ink">Code </span>
+            <span className="text-grad-acid">Activity</span>
+          </h2>
+        </ParallaxLayer>
 
         <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
           {/* Left */}
+          <ParallaxLayer offset={-22}>
           <div className="reveal space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <StatCard value={stats?.contributionsThisYear ?? 0} suffix="" label="Contributions" hint="Last 12 months · live" gradient="text-grad-acid" start={inView} />
@@ -140,8 +144,10 @@ export default function GitHub() {
               </a>
             )}
           </div>
+          </ParallaxLayer>
 
           {/* Right — Heatmap in terminal IDE frame */}
+          <ParallaxLayer offset={28}>
           <div className="reveal space-y-4">
             <div className="overflow-hidden rounded-2xl border border-soft-2 bg-card">
               <div className="flex items-center justify-between bg-[#1a1a1a] px-4 py-2.5">
@@ -209,6 +215,7 @@ export default function GitHub() {
               </div>
             )}
           </div>
+          </ParallaxLayer>
         </div>
 
         {repos.length > 0 && (

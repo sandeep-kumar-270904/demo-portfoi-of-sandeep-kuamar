@@ -1,5 +1,17 @@
+import { useRef } from "react";
+import {
+  motion,
+  useAnimationFrame,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useVelocity,
+} from "framer-motion";
 import { useTestimonials } from "@/hooks/useSupabase";
 import { useSiteCopy } from "@/hooks/useSiteCopy";
+import { ParallaxLayer } from "@/components/MotionPrimitives";
 import type { DbTestimonial } from "@/data/testimonialsFallback";
 
 const ACCENT_BG = ["bg-grad-acid", "bg-grad-fire", "bg-grad-plasma"];
@@ -43,41 +55,74 @@ function Card({ t, idx }: { t: DbTestimonial; idx: number }) {
 export default function Testimonials() {
   const { data: items = [] } = useTestimonials();
   const { t: copy } = useSiteCopy();
+  const reduce = useReducedMotion();
+  const trackRef = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(false);
+  const x = useMotionValue(0);
+
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+  const smoothVelocity = useSpring(scrollVelocity, { damping: 45, stiffness: 320 });
+  const velocityBoost = useTransform(smoothVelocity, [-2000, 0, 2000], [2.8, 0, 2.8]);
+
+  useAnimationFrame((_, delta) => {
+    if (reduce || pausedRef.current) return;
+    const track = trackRef.current;
+    if (!track) return;
+    const halfWidth = track.scrollWidth / 2;
+    if (halfWidth <= 0) return;
+
+    const boost = Math.abs(velocityBoost.get());
+    const moveBy = -(38 * (1 + boost)) * (delta / 1000);
+    let next = x.get() + moveBy;
+    if (next <= -halfWidth) next += halfWidth;
+    x.set(next);
+  });
 
   if (items.length === 0) return null;
 
   // Duplicate the list to enable seamless marquee scrolling.
-  const loop = [...items, ...items];
+  const loop = [...items, ...items, ...items, ...items];
 
   return (
     <section id="testimonials" className="relative overflow-hidden bg-base px-6 py-14 lg:py-24">
       <div className="mx-auto max-w-[1320px]">
-        <div className="reveal flex items-center gap-3">
-          <span className="h-px w-8 bg-acid" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">
-            {copy("testimonials_eyebrow")}
-          </span>
-        </div>
-        <h2
-          className="reveal mt-6 font-syne font-extrabold leading-[1.05]"
-          style={{ fontSize: "clamp(36px, 5.5vw, 70px)", letterSpacing: "-0.04em" }}
-        >
-          <span className="text-ink">{copy("testimonials_title_a")}</span>
-          <span className="text-grad-acid">{copy("testimonials_title_b")}</span>
-        </h2>
+        <ParallaxLayer offset={-20}>
+          <div className="reveal flex items-center gap-3">
+            <span className="h-px w-8 bg-acid" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">
+              {copy("testimonials_eyebrow")}
+            </span>
+          </div>
+          <h2
+            className="reveal mt-6 font-syne font-extrabold leading-[1.05]"
+            style={{ fontSize: "clamp(36px, 5.5vw, 70px)", letterSpacing: "-0.04em" }}
+          >
+            <span className="text-ink">{copy("testimonials_title_a")}</span>
+            <span className="text-grad-acid">{copy("testimonials_title_b")}</span>
+          </h2>
+        </ParallaxLayer>
       </div>
 
-      {/* Marquee track — pauses on hover */}
-      <div
-        className="reveal mt-14 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]"
-        aria-label="Client testimonials"
-      >
-        <div className="flex w-max gap-6 px-6 animate-marquee-left hover:[animation-play-state:paused]">
-          {loop.map((t, i) => (
-            <Card key={`${t.id}-${i}`} t={t} idx={i} />
-          ))}
+      {/* Scroll-velocity marquee track — pauses on hover */}
+      <ParallaxLayer offset={18}>
+        <div
+          className="reveal mt-14 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]"
+          aria-label="Client testimonials"
+          onPointerEnter={() => { pausedRef.current = true; }}
+          onPointerLeave={() => { pausedRef.current = false; }}
+        >
+          <motion.div
+            ref={trackRef}
+            style={reduce ? undefined : { x }}
+            className="flex w-max gap-6 px-6 will-change-transform"
+          >
+            {loop.map((t, i) => (
+              <Card key={`${t.id}-${i}`} t={t} idx={i} />
+            ))}
+          </motion.div>
         </div>
-      </div>
+      </ParallaxLayer>
     </section>
   );
 }

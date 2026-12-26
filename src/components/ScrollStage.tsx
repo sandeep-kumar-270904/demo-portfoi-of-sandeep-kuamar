@@ -2,8 +2,7 @@ import { useRef, type ReactNode } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 
 /**
- * Scroll-linked Lusion-style stage wrapper for homepage sections.
- * Smoothly scales, lifts, and fades sections as they glide into and out of the viewport.
+ * Subtle scroll-linked entrance glide for sections without shrinking full-bleed backgrounds.
  */
 export default function ScrollStage({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -19,9 +18,7 @@ export default function ScrollStage({ children }: { children: ReactNode }) {
     mass: 0.45,
   });
 
-  const opacity = useTransform(smooth, [0, 0.16, 0.92, 1], [0.18, 1, 1, 0.72]);
-  const scale = useTransform(smooth, [0, 0.18, 0.9, 1], [0.955, 1, 1, 0.985]);
-  const y = useTransform(smooth, [0, 0.18, 0.9, 1], [42, 0, 0, -20]);
+  const opacity = useTransform(smooth, [0, 0.12, 0.94, 1], [0.35, 1, 1, 0.85]);
 
   if (reduce) {
     return <div>{children}</div>;
@@ -29,9 +26,7 @@ export default function ScrollStage({ children }: { children: ReactNode }) {
 
   return (
     <div ref={ref} className="relative">
-      <motion.div style={{ opacity, scale, y }} className="will-change-transform">
-        {children}
-      </motion.div>
+      <motion.div style={{ opacity }}>{children}</motion.div>
     </div>
   );
 }

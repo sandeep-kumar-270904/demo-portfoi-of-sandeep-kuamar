@@ -8,13 +8,14 @@ import type { DbProject } from "@/data/projectsFallback";
 import { getProjectVisual, is3DWorldProject } from "@/data/projectVisuals";
 import type { Project, ProjectCategory } from "@/data/projects";
 import { useScrollParallax } from "@/hooks/useScrollParallax";
+import { ParallaxLayer } from "@/components/MotionPrimitives";
 import { SPRING_UI, ease } from "@/lib/motion";
 
 const ProjectWorld3D = lazy(() => import("@/components/ProjectWorld3D"));
 
 // Media layer with scroll-linked parallax; scaled up so the drift never shows edges.
 function ParallaxMedia({ children }: { children: React.ReactNode }) {
-  const { ref, y } = useScrollParallax<HTMLDivElement>(24);
+  const { ref, y } = useScrollParallax<HTMLDivElement>(42);
   return (
     <div ref={ref} className="absolute inset-0 overflow-hidden">
       <motion.div className="absolute inset-[-8%] will-change-transform" style={{ y }}>
@@ -169,8 +170,10 @@ function FeaturedCard({ p, reduce, immediate }: { p: Project; reduce: boolean | 
 
 function GridCard({ p, idx, reduce, immediate }: { p: Project; idx: number; reduce: boolean | null; immediate: boolean }) {
   const choreoIdx = idx + 1;
+  const colOffset = idx % 3 === 1 ? 34 : 14;
   return (
-    <motion.div {...cardMotionProps(choreoIdx, reduce, immediate)} className="will-change-transform">
+    <ParallaxLayer offset={colOffset}>
+      <motion.div {...cardMotionProps(choreoIdx, reduce, immediate)} className="will-change-transform">
       <TiltCard className="rounded-2xl" max={7}>
         <Link
           to={`/projects/${p.slug}`}
@@ -214,7 +217,8 @@ function GridCard({ p, idx, reduce, immediate }: { p: Project; idx: number; redu
           </div>
         </Link>
       </TiltCard>
-    </motion.div>
+      </motion.div>
+    </ParallaxLayer>
   );
 }
 
@@ -236,17 +240,19 @@ export default function Projects() {
   return (
     <section id="projects" className="relative bg-void px-6 py-14 lg:py-24">
       <div className="mx-auto max-w-[1320px]">
-        <div className="reveal flex items-center gap-3">
-          <span className="h-px w-8 bg-acid" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">{t("projects_eyebrow")}</span>
-        </div>
-        <h2
-          className="reveal mt-6 font-syne font-extrabold leading-[1.05]"
-          style={{ fontSize: "clamp(36px, 5.5vw, 70px)", letterSpacing: "-0.04em" }}
-        >
-          <span className="text-ink">{t("projects_title_a")}</span>
-          <span className="text-grad-fire">{t("projects_title_b")}</span>
-        </h2>
+        <ParallaxLayer offset={-22}>
+          <div className="reveal flex items-center gap-3">
+            <span className="h-px w-8 bg-acid" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">{t("projects_eyebrow")}</span>
+          </div>
+          <h2
+            className="reveal mt-6 font-syne font-extrabold leading-[1.05]"
+            style={{ fontSize: "clamp(36px, 5.5vw, 70px)", letterSpacing: "-0.04em" }}
+          >
+            <span className="text-ink">{t("projects_title_a")}</span>
+            <span className="text-grad-fire">{t("projects_title_b")}</span>
+          </h2>
+        </ParallaxLayer>
 
         {/* Filter tabs with spring physics */}
         <div className="reveal mt-10 flex flex-wrap gap-2">
@@ -298,9 +304,9 @@ export default function Projects() {
               </div>
             ) : (
               <>
-                <div className="mt-14">
+                <ParallaxLayer offset={18} className="mt-14">
                   <FeaturedCard key={featured.slug} p={featured} reduce={reduce} immediate={hasFiltered} />
-                </div>
+                </ParallaxLayer>
                 {rest.length > 0 && (
                   <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {rest.map((p, i) => (

@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { SITE } from "@/config";
 import { useSiteCopy } from "@/hooks/useSiteCopy";
 import { useParallax, useIsTouchOrSmall } from "@/lib/motion";
+import { ParallaxLayer } from "@/components/MotionPrimitives";
 
 const Schema = z.object({
   name: z.string().trim().min(1, "Name required").max(100),
@@ -122,20 +123,22 @@ export default function Contact() {
       <div className="pointer-events-none absolute left-1/2 top-0 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/3 rounded-full bg-acid/10 blur-3xl" />
 
       <div className="relative mx-auto max-w-[1100px] text-center">
-        <div className="reveal flex items-center justify-center gap-3">
-          <span className="h-px w-8 bg-acid" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">{t("contact_eyebrow")}</span>
-          <span className="h-px w-8 bg-acid" />
-        </div>
+        <ParallaxLayer offset={-22}>
+          <div className="reveal flex items-center justify-center gap-3">
+            <span className="h-px w-8 bg-acid" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-acid">{t("contact_eyebrow")}</span>
+            <span className="h-px w-8 bg-acid" />
+          </div>
 
-        <h2
-          className="reveal mt-8 font-syne font-extrabold"
-          style={{ fontSize: "clamp(48px, 8.5vw, 116px)", letterSpacing: "-0.055em", lineHeight: 0.88 }}
-        >
-          <span className="block text-ink">{t("contact_title_a")}</span>
-          <span className="block text-stroke">{t("contact_title_b")}</span>
-          <span className="block text-grad-acid">{t("contact_title_c")}</span>
-        </h2>
+          <h2
+            className="reveal mt-8 font-syne font-extrabold"
+            style={{ fontSize: "clamp(48px, 8.5vw, 116px)", letterSpacing: "-0.055em", lineHeight: 0.88 }}
+          >
+            <span className="block text-ink">{t("contact_title_a")}</span>
+            <span className="block text-stroke">{t("contact_title_b")}</span>
+            <span className="block text-grad-acid">{t("contact_title_c")}</span>
+          </h2>
+        </ParallaxLayer>
 
         <button
           onClick={copyEmail}
@@ -165,7 +168,8 @@ export default function Contact() {
 
         {/* Form + info panel */}
         <div className="mt-12 grid grid-cols-1 gap-6 text-left lg:grid-cols-[300px_1fr]">
-        <aside className="reveal rounded-2xl border border-soft-2 bg-card p-6">
+        <ParallaxLayer offset={-18}>
+        <aside className="reveal rounded-2xl border border-[rgba(255,255,255,0.08)] bg-card p-6 transition-colors duration-200 hover:border-[rgba(255,255,255,0.22)]">
           <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Direct lines</div>
           <ul className="mt-5 space-y-4">
             {[
@@ -191,10 +195,12 @@ export default function Contact() {
             <div className="mt-1.5 text-acid">Replies within 24h</div>
           </div>
         </aside>
+        </ParallaxLayer>
 
+        <ParallaxLayer offset={24}>
         <form
           onSubmit={onSubmit}
-          className="reveal rounded-2xl border border-soft-2 bg-card p-6 text-left lg:p-8"
+          className="reveal rounded-2xl border border-[rgba(255,255,255,0.08)] bg-card p-6 text-left transition-colors duration-200 hover:border-[rgba(255,255,255,0.22)] lg:p-8"
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Name" error={errors.name}>
@@ -277,6 +283,7 @@ export default function Contact() {
             </MagneticButton>
           </div>
         </form>
+        </ParallaxLayer>
         </div>
 
         <div className="reveal mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">

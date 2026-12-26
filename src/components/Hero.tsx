@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Download } from "lucide-react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import Terminal from "./Terminal";
 import ParticleNetwork from "./ParticleNetwork";
 import { useCounter, useInView } from "@/hooks/useCounter";
@@ -125,16 +125,17 @@ export default function Hero() {
     target: sectionRef,
     offset: ["start start", "end start"],
   });
+  const smoothScroll = useSpring(scrollYProgress, { stiffness: 100, damping: 28, mass: 0.45 });
   const k = reduce ? 0 : 1;
 
-  // Scroll-linked exit — the hero leaves the viewport in layers instead of
-  // simply scrolling away as one flat block.
-  const headY = useTransform(scrollYProgress, [0, 1], [0, -80 * k]);
-  const copyY = useTransform(scrollYProgress, [0, 1], [0, -46 * k]);
-  const termY = useTransform(scrollYProgress, [0, 1], [0, -45 * k]);
-  const termScale = useTransform(scrollYProgress, [0, 1], [1, 1 - 0.04 * k]);
-  const bgY = useTransform(scrollYProgress, [0, 1], [0, -25 * k]);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, reduce ? 1 : 0.18]);
+  // Multi-layer Lusion scroll-linked exit — background, grid, headline, copy, and terminal separate in depth.
+  const headY = useTransform(smoothScroll, [0, 1], [0, -110 * k]);
+  const copyY = useTransform(smoothScroll, [0, 1], [0, -68 * k]);
+  const termY = useTransform(smoothScroll, [0, 1], [0, -145 * k]);
+  const termScale = useTransform(smoothScroll, [0, 1], [1, 1 - 0.06 * k]);
+  const bgY = useTransform(smoothScroll, [0, 1], [0, 75 * k]);
+  const gridScrollY = useTransform(smoothScroll, [0, 1], [0, 40 * k]);
+  const contentOpacity = useTransform(smoothScroll, [0, 0.88], [1, reduce ? 1 : 0.14]);
 
   // Pointer depth — ambient in the back, strongest on the terminal.
   const { x: pxv, y: pyv } = usePointerDepth();
@@ -170,7 +171,7 @@ export default function Hero() {
         className="pointer-events-none absolute inset-0 opacity-[0.5]"
         style={{
           x: gridX,
-          y: gridY,
+          y: reduce ? gridY : gridScrollY,
           backgroundImage:
             "linear-gradient(hsl(var(--acid)/0.06) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--acid)/0.06) 1px, transparent 1px)",
           backgroundSize: "80px 80px",
